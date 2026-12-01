@@ -1582,11 +1582,26 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     sx.font = `700 ${Math.round(k.ch * 0.075)}px ${css('--font-display')}`; sx.fillText(L.name, tx + k.ch * 0.21, k.y + k.ch * 0.28);
     sx.font = `500 ${Math.round(k.ch * 0.055)}px ${css('--font-body')}`; sx.fillStyle = SOFT; sx.fillText(sub, tx, k.y + k.ch * 0.39);
   }
+  // 真人示範影片：把 demo/spring.mp4、demo/summer.mp4、demo/autumn.mp4、demo/winter.mp4 放在網頁旁邊就會自動用影片；沒有影片就用人偶
+  const demoVid = {};
+  ['spring', 'summer', 'autumn', 'winter'].forEach(k => {
+    const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.src = `demo/${k}.mp4`; v.addEventListener('error', () => { demoVid[k] = null; });
+    demoVid[k] = v;
+  });
+  function vidReady(key) { const v = demoVid[key]; return v && v.readyState >= 2 && v.videoWidth > 0; }
+  function drawVid(key, x, y, w, h, r) {   // 影片裁切成圓角方框，放滿不變形
+    const v = demoVid[key]; if (v.paused) v.play().catch(() => {});
+    const s = Math.max(w / v.videoWidth, h / v.videoHeight), vw = v.videoWidth * s, vh = v.videoHeight * s;
+    sx.save(); sx.beginPath(); sx.roundRect(x, y, w, h, r); sx.clip(); sx.drawImage(v, x + (w - vw) / 2, y + (h - vh) / 2, vw, vh); sx.restore();
+  }
+  function stopVids() { for (const k in demoVid) if (demoVid[k] && !demoVid[k].paused) demoVid[k].pause(); }
   function drawIntro(key, pt, animT) {
     if (animT === undefined) animT = pt;
     const k = card(), u = k.ch * 0.2, fx = k.x + k.cw * 0.3, fy = k.y + k.ch * 0.66;
-    sx.fillStyle = 'rgba(120,100,80,.12)'; sx.beginPath(); sx.ellipse(fx, fy + 1.3 * u, 1.3 * u, 0.15 * u, 0, 0, Math.PI * 2); sx.fill();
-    elder(sx, fx, fy, u, poseFor(key, animT), animT); drawArrowsFor(sx, key, fx, fy, u, animT);
+    if (vidReady(key)) drawVid(key, k.x + k.cw * 0.04, k.y + k.ch * 0.08, k.cw * 0.48, k.ch * 0.84, 16);
+    else { sx.fillStyle = 'rgba(120,100,80,.12)'; sx.beginPath(); sx.ellipse(fx, fy + 1.3 * u, 1.3 * u, 0.15 * u, 0, 0, Math.PI * 2); sx.fill();
+      elder(sx, fx, fy, u, poseFor(key, animT), animT); drawArrowsFor(sx, key, fx, fy, u, animT); }
     const tx = k.x + k.cw * 0.56;
     cardTitle(key, k, tx, phase === 'play' ? '再看一次示範' : '步驟 1／3　看示範');
     sx.font = `700 ${Math.round(k.ch * 0.068)}px ${css('--font-body')}`; sx.fillStyle = TEXT;
@@ -1645,7 +1660,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     const iw = W * 0.19, ih = H * 0.34, ix = W - iw - 16, iy = 40;
     sx.fillStyle = 'rgba(243, 238, 228, .92)'; sx.beginPath(); sx.roundRect(ix, iy, iw, ih, 14); sx.fill();
     const u = ih * 0.2;
-    elder(sx, ix + iw * 0.45, iy + ih * 0.72, u, poseFor(key, t, 0.7), t); drawArrowsFor(sx, key, ix + iw * 0.45, iy + ih * 0.72, u, t);
+    if (vidReady(key)) drawVid(key, ix + 8, iy + ih * 0.18, iw - 16, ih * 0.78, 10);
+    else { elder(sx, ix + iw * 0.45, iy + ih * 0.72, u, poseFor(key, t, 0.7), t); drawArrowsFor(sx, key, ix + iw * 0.45, iy + ih * 0.72, u, t); }
     sx.fillStyle = TEXT; sx.font = `700 ${Math.round(ih * 0.11)}px ${css('--font-display')}`; sx.textAlign = 'left'; sx.textBaseline = 'top'; sx.fillText('跟著做', ix + 12, iy + 10);
   }
   // 計時：上緣進度條＋正上方大秒數
@@ -1720,7 +1736,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     sx.restore();
   }
   function startPhase(p) {
-    phase = p; phaseT = 0; if (p !== 'intro') introLen = INTRO_LEN; swayLog = []; stableStart = null; lastSide = 0;
+    phase = p; phaseT = 0; if (p !== 'intro') introLen = INTRO_LEN; if (!['intro', 'trial', 'go', 'play'].includes(p)) stopVids(); swayLog = []; stableStart = null; lastSide = 0;
     if (p === 'trial') { trial = { best: 0, left: 0, right: 0, done: false, msg: '', doneT: 0, reps: [], cur: 0, side: 0, need: 4 }; }
     if (p === 'select') renderSeasonButtons();
     if (p === 'intro') say(season);
