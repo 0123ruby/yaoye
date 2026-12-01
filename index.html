@@ -1323,7 +1323,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     spring: { knit: true, name: '阿福伯', shirt: '#a7c084', shirtS: '#8fab6c', pants: '#d8c9a3', shoe: '#7a5a46', skin: '#f7dcc4', hair: 'bald', collar: 'shirt' },
     summer: { name: '阿珠嬤', shirt: '#ecb46a', shirtS: '#d99b52', pants: '#c08a6a', shoe: '#8a5c4a', skin: '#f7dcc4', hair: 'curl', collar: 'cardigan' },
     autumn: { name: '阿蘭嬤', shirt: '#eeaab4', shirtS: '#dc93a0', pants: '#e0cda8', shoe: '#9a6a5a', skin: '#f7dcc4', hair: 'bun', collar: 'round', pattern: true },
-    winter: { knit: true, name: '阿土伯', shirt: '#8eaad0', shirtS: '#7693bb', pants: '#9a7b62', shoe: '#5e4a3e', skin: '#f3d3b5', hair: 'side', collar: 'round' },
+    winter: { knit: true, name: '阿土伯', shirt: '#8eaad0', shirtS: '#7693bb', pants: '#9a7b62', shoe: '#5e4a3e', skin: '#f3d3b5', hair: 'short', collar: 'round' },
   };
   const ELDER_LINE = '#8a4a3a';
   // ── 卡通長輩（大頭、短身、粗粗的紅棕描邊，像手繪貼紙）──
@@ -1366,6 +1366,12 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     if (st.hair === 'curl') {
       const fr = side ? [[-0.55, -0.62], [-0.15, -0.8], [0.25, -0.72]] : [[-0.62, -0.58], [-0.22, -0.74], [0.22, -0.74], [0.62, -0.58]];
       for (const [ax, ay] of fr) { c.beginPath(); c.arc(hx + ax * r, hy + ay * r, r * 0.24, 0, Math.PI * 2); eFill(c, HAIRC, lw); c.beginPath(); c.arc(hx + ax * r, hy + ay * r, r * 0.1, 0.5, 3.6); c.strokeStyle = HAIRS; c.lineWidth = lw * 0.55; c.stroke(); }
+    } else if (st.hair === 'short') {   // 短短的灰白平頭，兩側有鬢角
+      c.beginPath();
+      c.moveTo(hx - r * 1.02, hy + r * 0.05); c.bezierCurveTo(hx - r * 1.1, hy - r * 1.32, hx + r * 1.1, hy - r * 1.32, hx + r * 1.02, hy + r * 0.05);
+      c.lineTo(hx + r * 0.86, hy + r * 0.1); c.quadraticCurveTo(hx + r * 0.84, hy - r * 0.38, hx + r * 0.5, hy - r * 0.5); c.quadraticCurveTo(hx, hy - r * 0.6, hx - r * 0.5, hy - r * 0.5); c.quadraticCurveTo(hx - r * 0.84, hy - r * 0.38, hx - r * 0.86, hy + r * 0.1); c.closePath();
+      eFill(c, '#c3beb7', lw);
+      c.strokeStyle = '#a9a39b'; c.lineWidth = lw * 0.5; for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(hx + k * r * 0.2, hy - r * (0.62 - Math.abs(k) * 0.02)); c.lineTo(hx + k * r * 0.24, hy - r * (0.88 - Math.abs(k) * 0.06)); c.stroke(); }   // 短髮的髮絲
     } else if (st.hair === 'bun') {
       c.beginPath();
       if (side) { c.moveTo(hx - r * 0.98, hy + r * 0.2); c.bezierCurveTo(hx - r * 1.05, hy - r * 0.8, hx - r * 0.2, hy - r * 1.05, hx + r * 0.45, hy - r * 0.85); c.quadraticCurveTo(hx + r * 0.75, hy - r * 0.7, hx + r * 0.7, hy - r * 0.42); c.quadraticCurveTo(hx + r * 0.2, hy - r * 0.6, hx - r * 0.2, hy - r * 0.38); c.quadraticCurveTo(hx - r * 0.35, hy, hx - r * 0.55, hy + r * 0.1); c.closePath(); }
@@ -1389,7 +1395,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
         c.fillStyle = EL; c.beginPath(); c.ellipse(x, ey + r * 0.01, r * 0.07, r * 0.09, 0, 0, Math.PI * 2); c.fill();
         c.fillStyle = '#fff'; c.beginPath(); c.arc(x - r * 0.022, ey - r * 0.025, r * 0.024, 0, Math.PI * 2); c.fill();
       }
-      const bald = st.hair === 'bald' || st.hair === 'side';
+      const bald = st.hair === 'bald' || st.hair === 'side' || st.hair === 'short';
       c.beginPath(); c.moveTo(x - r * 0.12, ey - r * 0.2); c.quadraticCurveTo(x, ey - r * 0.27, x + r * 0.12, ey - r * 0.2);
       c.strokeStyle = bald ? '#cfc9c0' : '#8f8880'; c.lineWidth = bald ? lw * 1.4 : lw * 0.8; c.stroke();
     }
@@ -1446,11 +1452,9 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   }
   function chibiBodyPath(c, u, side) { c.beginPath();
       if (side) { c.moveTo(-0.26 * u, 0.02 * u); c.bezierCurveTo(-0.34 * u, -0.45 * u, -0.28 * u, -0.95 * u, 0.02 * u, -0.98 * u); c.bezierCurveTo(0.3 * u, -0.98 * u, 0.42 * u, -0.5 * u, 0.36 * u, 0.02 * u); c.closePath(); }
-      else { c.moveTo(-0.5 * u, 0.02 * u); c.bezierCurveTo(-0.56 * u, -0.5 * u, -0.5 * u, -0.92 * u, -0.25 * u, -0.98 * u); c.lineTo(0.25 * u, -0.98 * u); c.bezierCurveTo(0.5 * u, -0.92 * u, 0.56 * u, -0.5 * u, 0.5 * u, 0.02 * u); c.closePath(); } }
+      else { c.moveTo(-0.5 * u, 0.06 * u); c.bezierCurveTo(-0.56 * u, -0.5 * u, -0.5 * u, -0.92 * u, -0.25 * u, -0.98 * u); c.lineTo(0.25 * u, -0.98 * u); c.bezierCurveTo(0.5 * u, -0.92 * u, 0.56 * u, -0.5 * u, 0.5 * u, 0.06 * u); c.quadraticCurveTo(0, 0.12 * u, -0.5 * u, 0.06 * u); c.closePath(); } }
   function chibiTorso(c, u, st, lw, side) {
-    const body = () => { c.beginPath();
-      if (side) { c.moveTo(-0.26 * u, 0.02 * u); c.bezierCurveTo(-0.34 * u, -0.45 * u, -0.28 * u, -0.95 * u, 0.02 * u, -0.98 * u); c.bezierCurveTo(0.3 * u, -0.98 * u, 0.42 * u, -0.5 * u, 0.36 * u, 0.02 * u); c.closePath(); }
-      else { c.moveTo(-0.5 * u, 0.02 * u); c.bezierCurveTo(-0.56 * u, -0.5 * u, -0.5 * u, -0.92 * u, -0.25 * u, -0.98 * u); c.lineTo(0.25 * u, -0.98 * u); c.bezierCurveTo(0.5 * u, -0.92 * u, 0.56 * u, -0.5 * u, 0.5 * u, 0.02 * u); c.closePath(); } };
+    const body = () => chibiBodyPath(c, u, side);
     body(); eFill(c, st.shirt, lw);
     c.save(); body(); c.clip();
     c.fillStyle = 'rgba(120,70,50,.08)'; c.fillRect(side ? -0.4 * u : 0.2 * u, -1 * u, 0.4 * u, 1.1 * u);   // 一邊暗一點
@@ -1487,8 +1491,11 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   function chibi(c, u, o, t, st) {
     const lw = Math.max(1.8, u * 0.05), side = o.view === 'side', aw = 0.22 * u, jn = () => chibiBodyPath(c, u, side);
     chibiChair(c, u, lw, side, 'back');
+    const hip = () => { c.beginPath(); if (side) c.ellipse(0.04 * u, -0.06 * u, 0.36 * u, 0.2 * u, 0, 0, Math.PI * 2); else c.roundRect(-0.48 * u, -0.22 * u, 0.96 * u, 0.36 * u, 0.16 * u); };
     if (side) {
+      hip(); eFill(c, st.pants, lw);
       chibiLeg(c, [[0, -0.06 * u], [0.7 * u, -0.04 * u], [0.72 * u, 1.0 * u]], st, lw, u);
+      c.save(); hip(); c.clip(); c.fillStyle = st.pants; c.fillRect(-0.4 * u, -0.3 * u, 0.5 * u, 0.5 * u); c.restore();
       chibiShoe(c, 0.84 * u, 1.12 * u, 0.25 * u, 0.12 * u, st, lw, 1);
       chibiChair(c, u, lw, true, 'arm');
       c.save(); c.translate(0, -0.08 * u); c.rotate(o.lean || 0);
@@ -1503,7 +1510,10 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       chibiFace(c, 0.12 * u, -1.5 * u, 0.6 * u, st, true, lw, t);
       c.restore();
     } else {
+      hip(); eFill(c, st.pants, lw);
       for (const sd of [-1, 1]) { chibiLeg(c, [[sd * 0.27 * u, -0.02 * u], [sd * 0.28 * u, 0.5 * u], [sd * 0.3 * u, 1.0 * u]], st, lw, u); chibiShoe(c, sd * 0.31 * u, 1.12 * u, 0.22 * u, 0.12 * u, st, lw, sd); }
+      c.save(); hip(); c.clip(); c.fillStyle = st.pants; c.fillRect(-0.46 * u, -0.22 * u, 0.92 * u, 0.3 * u); c.restore();
+      c.beginPath(); c.moveTo(0, -0.05 * u); c.lineTo(0, 0.12 * u); c.strokeStyle = dkc(st.pants, 0.8); c.lineWidth = lw * 0.6; c.stroke();   // 褲襠中線
       c.save(); c.translate(0, -0.08 * u); c.rotate(o.tilt || 0);
       chibiTorso(c, u, st, lw, false);
       if (o.prop === 'jar') {
@@ -1825,12 +1835,12 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   }
   // 試玩：人偶跟著身體動，右邊是幅度量表
   function drawTrial(key, now) {
-    const k = card(), u = k.ch * 0.2, fx = k.x + k.cw * 0.25, fy = k.y + k.ch * 0.66;
+    const k = card(), u = k.ch * 0.2, fx = k.x + k.cw * 0.3, fy = k.y + k.ch * 0.66;   // 和示範同一個位置，換步驟時人物不會跳
     sx.fillStyle = 'rgba(120,100,80,.12)'; sx.beginPath(); sx.ellipse(fx, fy + 1.3 * u, 1.3 * u, 0.15 * u, 0, 0, Math.PI * 2); sx.fill();
     elder(sx, fx, fy, u, poseLive(key), now);
-    const tx = k.x + k.cw * 0.5;
+    const tx = k.x + k.cw * 0.56;
     cardTitle(key, k, tx, '步驟 2／3　先試試看');
-    const { dx, dy } = offset(), mw = k.cw * 0.42, my = k.y + k.ch * 0.52, mh = k.ch * 0.07;
+    const { dx, dy } = offset(), mw = k.cw * 0.38, my = k.y + k.ch * 0.52, mh = k.ch * 0.07;
     sx.fillStyle = 'rgba(79,70,64,.1)'; sx.beginPath(); sx.roundRect(tx, my, mw, mh, mh / 2); sx.fill();
     const RANGE = sensor === 'film' ? 4 : 10, scale = mw / 2 / RANGE; // 量表：中間是 0，兩邊各 RANGE cm
     const mid = tx + mw / 2;
