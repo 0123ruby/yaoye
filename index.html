@@ -1491,14 +1491,20 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   function chibi(c, u, o, t, st) {
     const lw = Math.max(1.8, u * 0.05), side = o.view === 'side', aw = 0.22 * u, jn = () => chibiBodyPath(c, u, side);
     chibiChair(c, u, lw, side, 'back');
-    const hip = () => { c.beginPath(); if (side) c.ellipse(0.04 * u, -0.06 * u, 0.36 * u, 0.2 * u, 0, 0, Math.PI * 2); else c.roundRect(-0.48 * u, -0.22 * u, 0.96 * u, 0.36 * u, 0.16 * u); };
+    // 全身一起動：上半身彎的時候，屁股會往反方向挪一點、骨盆跟著轉、頭會稍微轉回來看前面；腳掌踩在地上不動，膝蓋自己調整
+    const L = side ? (o.lean || 0) : 0, T = side ? 0 : (o.tilt || 0);
+    const hx = side ? -L * 0.14 * u : T * 0.3 * u, hy0 = side ? -0.06 * u - Math.abs(L) * 0.03 * u : -0.02 * u, pr = side ? L * 0.35 : T * 0.25;
+    const hip = () => { c.beginPath(); if (side) c.ellipse(hx + 0.04 * u, hy0, 0.36 * u, 0.2 * u, pr, 0, Math.PI * 2); else { c.save(); c.translate(hx, -0.04 * u); c.rotate(pr); c.roundRect(-0.48 * u, -0.18 * u, 0.96 * u, 0.36 * u, 0.16 * u); c.restore(); } };
+    const ik = (h, a, L1, L2, up) => { const dx = a[0] - h[0], dy = a[1] - h[1], d = Math.min(Math.hypot(dx, dy), L1 + L2 - 0.5), an = Math.atan2(dy, dx), b = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))); return [h[0] + L1 * Math.cos(an + up * b), h[1] + L1 * Math.sin(an + up * b)]; };
+    const headTurn = (nx, ny, a) => { c.translate(nx, ny); c.rotate(a); c.translate(-nx, -ny); };
     if (side) {
       hip(); eFill(c, st.pants, lw);
-      chibiLeg(c, [[0, -0.06 * u], [0.7 * u, -0.04 * u], [0.72 * u, 1.0 * u]], st, lw, u);
-      c.save(); hip(); c.clip(); c.fillStyle = st.pants; c.fillRect(-0.4 * u, -0.3 * u, 0.5 * u, 0.5 * u); c.restore();
+      const H0 = [hx, hy0], AN = [0.72 * u, 1.0 * u];
+      chibiLeg(c, [H0, ik(H0, AN, 0.7 * u, 1.04 * u, -1), AN], st, lw, u);
+      c.save(); hip(); c.clip(); c.fillStyle = st.pants; c.fillRect(hx - 0.4 * u, -0.3 * u, 0.5 * u, 0.5 * u); c.restore();
       chibiShoe(c, 0.84 * u, 1.12 * u, 0.25 * u, 0.12 * u, st, lw, 1);
       chibiChair(c, u, lw, true, 'arm');
-      c.save(); c.translate(0, -0.08 * u); c.rotate(o.lean || 0);
+      c.save(); c.translate(hx, hy0 - 0.02 * u); c.rotate(L);
       const sh = [0.04 * u, -0.82 * u];
       chibiTorso(c, u, st, lw, true);
       if (o.prop === 'seedling') { const hand = [0.72 * u, -0.25 * u]; eSleeve(c, [sh, [0.36 * u, -0.5 * u], hand], aw, st, lw, u, { joint: jn }); seedling(c, hand[0] + 0.12 * u, hand[1] + 0.08 * u, u); }
@@ -1507,14 +1513,14 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
         c.beginPath(); c.moveTo(hand[0] + 0.12 * u, hand[1] - 0.26 * u); c.quadraticCurveTo(hand[0] + 0.44 * u, hand[1] - 0.54 * u, hand[0] + 0.54 * u, hand[1] - 0.24 * u); c.quadraticCurveTo(hand[0] + 0.4 * u, hand[1] - 0.4 * u, hand[0] + 0.16 * u, hand[1] - 0.22 * u); c.closePath(); eFill(c, '#d6d9dc', lw * 0.8);
         eSleeve(c, [sh, [0.34 * u, -0.48 * u], hand], aw, st, lw, u, { joint: jn }); }
       else { eSleeve(c, [sh, [0.25 * u, -0.4 * u], [0.5 * u, -0.12 * u]], aw, st, lw, u, { joint: jn }); }
-      chibiFace(c, 0.12 * u, -1.5 * u, 0.6 * u, st, true, lw, t);
+      c.save(); headTurn(0.04 * u, -0.95 * u, -L * 0.35); chibiFace(c, 0.12 * u, -1.5 * u, 0.6 * u, st, true, lw, t); c.restore();
       c.restore();
     } else {
       hip(); eFill(c, st.pants, lw);
-      for (const sd of [-1, 1]) { chibiLeg(c, [[sd * 0.27 * u, -0.02 * u], [sd * 0.28 * u, 0.5 * u], [sd * 0.3 * u, 1.0 * u]], st, lw, u); chibiShoe(c, sd * 0.31 * u, 1.12 * u, 0.22 * u, 0.12 * u, st, lw, sd); }
-      c.save(); hip(); c.clip(); c.fillStyle = st.pants; c.fillRect(-0.46 * u, -0.22 * u, 0.92 * u, 0.3 * u); c.restore();
-      c.beginPath(); c.moveTo(0, -0.05 * u); c.lineTo(0, 0.12 * u); c.strokeStyle = dkc(st.pants, 0.8); c.lineWidth = lw * 0.6; c.stroke();   // 褲襠中線
-      c.save(); c.translate(0, -0.08 * u); c.rotate(o.tilt || 0);
+      for (const sd of [-1, 1]) { chibiLeg(c, [[hx + sd * 0.27 * u * Math.cos(pr), -0.02 * u + sd * 0.27 * u * Math.sin(pr)], [sd * 0.28 * u + hx * 0.35, 0.5 * u], [sd * 0.3 * u, 1.0 * u]], st, lw, u); chibiShoe(c, sd * 0.31 * u, 1.12 * u, 0.22 * u, 0.12 * u, st, lw, sd); }
+      c.save(); hip(); c.clip(); c.fillStyle = st.pants; c.fillRect(hx - 0.6 * u, -0.3 * u, 1.2 * u, 0.34 * u); c.restore();
+      c.beginPath(); c.moveTo(hx, -0.05 * u); c.lineTo(hx + pr * 0.1 * u, 0.12 * u); c.strokeStyle = dkc(st.pants, 0.8); c.lineWidth = lw * 0.6; c.stroke();   // 褲襠中線
+      c.save(); c.translate(hx, -0.08 * u); c.rotate(T);
       chibiTorso(c, u, st, lw, false);
       if (o.prop === 'jar') {
         c.beginPath(); c.moveTo(-0.12 * u, -0.2 * u); c.lineTo(0.75 * u, -1.75 * u); c.lineWidth = 0.08 * u + lw * 2; c.strokeStyle = EL; c.lineCap = 'round'; c.stroke(); c.lineWidth = 0.08 * u; c.strokeStyle = '#c99e72'; c.stroke();
@@ -1527,7 +1533,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
         eSleeve(c, [[-0.42 * u, -0.82 * u], [-0.54 * u, -0.42 * u], [-0.32 * u, -0.1 * u]], aw, st, lw, u, { flip: true, joint: jn });
         eSleeve(c, [[0.42 * u, -0.82 * u], [0.54 * u, -0.42 * u], [0.32 * u, -0.1 * u]], aw, st, lw, u, { joint: jn });
       }
-      chibiFace(c, 0, -1.52 * u, 0.62 * u, st, false, lw, t);
+      c.save(); headTurn(0, -0.98 * u, -T * 0.4); chibiFace(c, 0, -1.52 * u, 0.62 * u, st, false, lw, t); c.restore();
       c.restore();
       chibiChair(c, u, lw, false, 'arm');
     }
