@@ -539,6 +539,16 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     
   </div>
   </section>
+  <section class="card" aria-label="實體坐墊">
+  <h2>實體坐墊 <small>用 USB 連接 Arduino（Chrome／Edge）</small></h2>
+  <div class="controls drawer-ctrl">
+    <button class="btn primary" id="hwBtn" aria-pressed="false">連接實體坐墊</button>
+    <label class="field" for="hwGain">靈敏度 <input id="hwGain" type="range" min="0.5" max="4" step="0.1" value="1.5"> <output id="hwGainOut">1.5</output></label>
+    <label class="field" for="hwFlipX"><input id="hwFlipX" type="checkbox"> 左右反過來</label>
+    <label class="field" for="hwFlipY"><input id="hwFlipY" type="checkbox"> 前後反過來</label>
+  </div>
+  <p class="note" id="hwStatus">尚未連接。連接前請先關掉 Arduino IDE 的序列埠監控視窗和繪圖器。</p>
+  </section>
   <section class="card" aria-label="個人搖晃紀錄">
     <h2>個人搖晃紀錄 <small>每玩完一輪自動存一筆（這台電腦）</small></h2>
     <div class="recpeople" id="recPeople" role="group" aria-label="選一位長輩"></div>
@@ -2720,7 +2730,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   let last = performance.now(), serialTimer = 0, demoPhase = '';
   function frame(ms) {
     const now = ms / 1000, dt = Math.min(0.05, (ms - last) / 1000); last = ms;
-    if (demoOn) {
+    if (demoOn && !hw.on) {
       const tag = phase + season;
       if (tag !== demoPhase) { demoPhase = tag; demoT = 0; }
       demoT += dt; const g = demoGame(demoT); target = { x: Math.max(-1, Math.min(1, seat.x + g.x)), y: Math.max(-1, Math.min(1, seat.y + g.y)) };
@@ -2868,6 +2878,59 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
 
   new ResizeObserver(() => { sizeCushion(); sizeSeason(); }).observe(sv);
   new ResizeObserver(() => sizeCushion()).observe(cv);
+
+  // =========================================================
+  // 實體坐墊：Web Serial 讀 Arduino（小版 4 格或正式版 12 格的輸出都可以）
+  // =========================================================
+  const hw = { port: null, reader: null, on: false, last: 0, lines: 0 };
+  function hwParse(line) {
+    let dx = null, dy = null, tot = 0;
+    const mx = line.match(/左右x100:(-?\d+)/), my = line.match(/前後x100:(-?\d+)/);
+    if (mx && my) {
+      dx = +mx[1] / 100; dy = +my[1] / 100;
+      (line.match(/C\d:(-?\d+)/g) || []).forEach(t => { tot += +t.split(':')[1]; });
+    } else {
+      const p = line.split(',').map(Number);
+      if (p.length >= 15 && p.every(n => !isNaN(n))) { dx = p[12]; dy = p[13]; tot = p[14]; }   // 12 格版：v0..v11,dx,dy,total
+    }
+    if (dx === null) return;
+    const g = +el('hwGain').value;
+    if (el('hwFlipX').checked) dx = -dx;
+    if (el('hwFlipY').checked) dy = -dy;
+    hw.last = performance.now(); hw.lines++;
+    if (tot < 40) { target = { x: seat.x, y: seat.y }; }   // 沒人壓：回到中心
+    else target = { x: Math.max(-1, Math.min(1, dx * g)), y: Math.max(-1, Math.min(1, dy * g)) };
+    if (hw.lines % 6 === 0) el('hwStatus').textContent = `已連接 ✓　左右 ${dx.toFixed(2)}　前後 ${dy.toFixed(2)}　總壓力 ${tot}`;
+  }
+  async function hwConnect() {
+    if (!('serial' in navigator)) { el('hwStatus').textContent = '這個瀏覽器不支援 USB 序列埠，請用電腦版 Chrome 或 Edge 打開 GitHub 上的遊戲網址。'; return; }
+    try {
+      hw.port = await navigator.serial.requestPort();
+      await hw.port.open({ baudRate: 115200 });
+    } catch (e) { el('hwStatus').textContent = '沒有連上：' + (e.message || e) + '（序列埠可能被 Arduino IDE 佔用）'; hw.port = null; return; }
+    hw.on = true; stopDemo(); el('hwBtn').textContent = '中斷連接'; el('hwBtn').setAttribute('aria-pressed', 'true');
+    el('hwStatus').textContent = '已連接，等待資料…';
+    const dec = new TextDecoderStream(); hw.port.readable.pipeTo(dec.writable).catch(() => {});
+    hw.reader = dec.readable.getReader(); let buf = '';
+    try {
+      while (hw.on) {
+        const { value, done } = await hw.reader.read(); if (done) break;
+        buf += value; let i;
+        while ((i = buf.indexOf('\n')) >= 0) { hwParse(buf.slice(0, i).trim()); buf = buf.slice(i + 1); }
+      }
+    } catch (e) { el('hwStatus').textContent = '連線中斷：' + (e.message || e); }
+    hwOff();
+  }
+  async function hwOff() {
+    hw.on = false;
+    try { if (hw.reader) await hw.reader.cancel(); } catch (e) {}
+    try { if (hw.port) await hw.port.close(); } catch (e) {}
+    hw.reader = null; hw.port = null;
+    el('hwBtn').textContent = '連接實體坐墊'; el('hwBtn').setAttribute('aria-pressed', 'false');
+    if (!/中斷/.test(el('hwStatus').textContent)) el('hwStatus').textContent = '已中斷連接。';
+  }
+  el('hwBtn').addEventListener('click', () => hw.on ? hwOff() : hwConnect());
+  el('hwGain').addEventListener('input', e => { el('hwGainOut').textContent = (+e.target.value).toFixed(1); });
   sizeCushion(); sizeSeason(); calibrate(true); cells = readCells(0, 0, false); printSerial();
   startPhase('start'); renderLeaderboard();
   requestAnimationFrame(frame);
