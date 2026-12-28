@@ -543,7 +543,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   <h2>實體坐墊 <small>用 USB 連接 Arduino（Chrome／Edge）</small></h2>
   <div class="controls drawer-ctrl">
     <button class="btn primary" id="hwBtn" aria-pressed="false">連接實體坐墊</button>
-    <label class="field" for="hwGain">靈敏度 <input id="hwGain" type="range" min="0.5" max="4" step="0.1" value="1.5"> <output id="hwGainOut">1.5</output></label>
+    <label class="field" for="hwGain">左右靈敏度 <input id="hwGain" type="range" min="0.5" max="5" step="0.1" value="1.5"> <output id="hwGainOut">1.5</output></label>
+    <label class="field" for="hwGainY">前後靈敏度 <input id="hwGainY" type="range" min="0.5" max="6" step="0.1" value="3"> <output id="hwGainYOut">3.0</output></label>
     <label class="field" for="hwFlipX"><input id="hwFlipX" type="checkbox"> 左右反過來</label>
     <label class="field" for="hwFlipY"><input id="hwFlipY" type="checkbox"> 前後反過來</label>
   </div>
@@ -2894,12 +2895,12 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       if (p.length >= 15 && p.every(n => !isNaN(n))) { dx = p[12]; dy = p[13]; tot = p[14]; }   // 12 格版：v0..v11,dx,dy,total
     }
     if (dx === null) return;
-    const g = +el('hwGain').value;
+    const g = +el('hwGain').value, gy = +el('hwGainY').value;
     if (el('hwFlipX').checked) dx = -dx;
     if (el('hwFlipY').checked) dy = -dy;
     hw.last = performance.now(); hw.lines++;
     if (tot < 40) { target = { x: seat.x, y: seat.y }; }   // 沒人壓：回到中心
-    else target = { x: Math.max(-1, Math.min(1, dx * g)), y: Math.max(-1, Math.min(1, dy * g)) };
+    else target = { x: Math.max(-1, Math.min(1, dx * g)), y: Math.max(-1, Math.min(1, dy * gy)) };
     if (hw.lines % 6 === 0) el('hwStatus').textContent = `已連接 ✓　左右 ${dx.toFixed(2)}　前後 ${dy.toFixed(2)}　總壓力 ${tot}`;
   }
   async function hwConnect() {
@@ -2931,6 +2932,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   }
   el('hwBtn').addEventListener('click', () => hw.on ? hwOff() : hwConnect());
   el('hwGain').addEventListener('input', e => { el('hwGainOut').textContent = (+e.target.value).toFixed(1); });
+  el('hwGainY').addEventListener('input', e => { el('hwGainYOut').textContent = (+e.target.value).toFixed(1); });
+  try { ['hwGain', 'hwGainY'].forEach(k => { const v = localStorage.getItem('yy_' + k); if (v) { el(k).value = v; el(k).dispatchEvent(new Event('input')); } el(k).addEventListener('change', () => { try { localStorage.setItem('yy_' + k, el(k).value); } catch (e) {} }); }); } catch (e) {}
   sizeCushion(); sizeSeason(); calibrate(true); cells = readCells(0, 0, false); printSerial();
   startPhase('start'); renderLeaderboard();
   requestAnimationFrame(frame);
