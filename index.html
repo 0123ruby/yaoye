@@ -645,7 +645,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   </section>
   <section class="card" aria-label="台語語音">
     <h2>台語語音 <small id="twCount"></small></h2>
-    <p class="note">瀏覽器沒有內建台語語音，所以台語要用錄音：每一句按「錄音」直接錄（或用手機錄好再「上傳」）。錄好的聲音只存在這台電腦。沒錄的句子，選台語時就不會出聲。</p>
+    <p class="note">台語語音由意傳科技「<a href="https://suisiann.ithuan.tw/" target="_blank" rel="noopener">鬥拍字</a>」合成。放進來的聲音只存在這台電腦，不會上傳。想換成真人的聲音，每一句可以按「錄音」或「上傳」。</p>
+    <div class="controls drawer-ctrl"><label class="btn primary" for="twAll" style="cursor:pointer">一次放入 21 個聲音<input id="twAll" type="file" accept="audio/*,.mp3" multiple hidden></label></div>
     <ul class="twlist" id="twList"></ul>
   </section>
     <section class="card" aria-label="四季遊戲與動作">
@@ -2478,6 +2479,9 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     left: '偏左', right: '偏右', center: '坐正', hold: '停住', home: '跳回起點', good: '很好',
   };
   const CUE_WORD = { forward: '往前傾', back: '往後靠', ret: '坐回來', sway: '左右搖', goleft: '往左', goright: '往右', left: '偏左', right: '偏右', center: '坐正', hold: '停住', home: '回起點' };
+  // 內建的台語語音：意傳科技「鬥拍字」合成。自己有錄音的句子，優先用自己的錄音
+  const TW_BUILTIN = {};
+  const twOf = k => twClips[k] || TW_BUILTIN[k];
   let twClips = {};
   try { twClips = JSON.parse(localStorage.getItem(TW_KEY) || '{}'); } catch (e) {}
   const saveClips = () => { try { localStorage.setItem(TW_KEY, JSON.stringify(twClips)); return true; } catch (e) { return false; } };
@@ -2545,7 +2549,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     const beat = () => { if (!live()) return; if (!quiet) { quiet = true; hush(); } show(idx + 1); };
     if (settings.voice === 'off') { quiet = true; show(0); return; }
     if (settings.voice === 'tw') {
-      hush(); const next = i => { if (!live() || quiet || i > last) return; const a = twClips[keys[i]] ? new Audio(twClips[keys[i]]) : null, on = () => { if (live() && !quiet && idx < i) { show(i); setTimeout(() => next(i + 1), 1000); } }; if (!a) return on(); curAudio = a; a.onplaying = on; a.play().catch(on); };
+      hush(); const next = i => { if (!live() || quiet || i > last) return; const a = twOf(keys[i]) ? new Audio(twOf(keys[i])) : null, on = () => { if (live() && !quiet && idx < i) { show(i); setTimeout(() => next(i + 1), 1000); } }; if (!a) return on(); curAudio = a; a.onplaying = on; a.play().catch(on); };
       next(0); return;
     }
     if (ttsNs && ttsZh && (settings.voiceId === 'claude' || !zhVoice)) {
@@ -2568,8 +2572,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   function say(key, o = {}) {
     if (settings.voice === 'off' || !CUE[key]) return false;
     if (settings.voice === 'tw') {
-      if (!twClips[key]) { if (key.startsWith('how_') && twClips[key.slice(4)]) key = key.slice(4); else return false; }
-      const a = new Audio(twClips[key]); if (o.onstart) a.onplaying = o.onstart; if (o.onend) a.onended = o.onend;
+      if (!twOf(key)) { if (key.startsWith('how_') && twOf(key.slice(4))) key = key.slice(4); else return false; }
+      const a = new Audio(twOf(key)); if (o.onstart) a.onplaying = o.onstart; if (o.onend) a.onended = o.onend;
       if (o.queue && curAudio && !curAudio.ended && !curAudio.paused) { curAudio.addEventListener('ended', () => { curAudio = a; a.play().catch(() => {}); }); return true; }
       if (curAudio) { try { curAudio.pause(); } catch (e) {} }
       curAudio = a; a.play().catch(() => {}); return true;
@@ -2618,10 +2622,10 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     for (const k of keys) {
       if (twClips[k]) have++;
       const li = document.createElement('li');
-      li.innerHTML = `<span class="tw-txt">${CUE[k]}<small class="${twClips[k] ? 'ok' : ''}">${twClips[k] ? '已錄好' : '還沒錄'}</small></span><span class="tw-btns"></span>`;
+      li.innerHTML = `<span class="tw-txt">${CUE[k]}<small class="${twClips[k] ? 'ok' : ''}">${twClips[k] ? '已錄好' : TW_BUILTIN[k] ? '內建語音' : '還沒錄'}</small></span><span class="tw-btns"></span>`;
       const b = li.querySelector('.tw-btns');
       const mk = (txt, fn) => { const x = document.createElement('button'); x.className = 'btn'; x.textContent = txt; x.addEventListener('click', fn); b.appendChild(x); return x; };
-      if (twClips[k]) mk('▶ 聽', () => { const a = new Audio(twClips[k]); a.play().catch(() => {}); });
+      if (twOf(k)) mk('▶ 聽', () => { const a = new Audio(twOf(k)); a.play().catch(() => {}); });
       const rec = mk('● 錄音', () => toggleRec(k, rec));
       const up = document.createElement('label'); up.className = 'btn'; up.textContent = '上傳'; const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*'; up.appendChild(inp); b.appendChild(up);
       inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => storeClip(k, r.result); r.readAsDataURL(f); });
@@ -2630,6 +2634,19 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     }
     el('twCount').textContent = `已錄 ${have} / ${keys.length} 句`;
   }
+  // 一次選 21 個檔案：看檔名最前面的編號（01～21）決定是哪一句
+  const TW_ORDER = ['safe', 'choose', 'pick', 'newface', 'three', 'two', 'one', 'start', 'season', 'spring', 'summer', 'autumn', 'winter', 'trial', 'done', 'doneSome', 'timeup', 'how_spring', 'how_summer', 'how_autumn', 'how_winter'];
+  document.getElementById('twAll').addEventListener('change', async e => {
+    const old = Object.assign({}, twClips); let n = 0; alertNote('放入中，請等一下……');
+    for (const f of e.target.files) {
+      const m = f.name.match(/^(\d{1,2})[_ .-]/), k = m && TW_ORDER[+m[1] - 1]; if (!k) continue;
+      twClips[k] = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^;]*;/, 'data:audio/mpeg;')); r.onerror = no; r.readAsDataURL(f); }); n++;
+    }
+    e.target.value = '';
+    if (!n) { alertNote('沒有放進去：請選檔名開頭是 01～21 的聲音檔'); return; }
+    if (!saveClips()) { twClips = old; alertNote('瀏覽器空間不夠，存不下'); return; }
+    renderTwList(); setVoice('tw'); alertNote(`放好了 ${n} 句，已經換成台語`);
+  });
   function storeClip(k, dataUrl) {
     twClips[k] = dataUrl;
     if (!saveClips()) { delete twClips[k]; alertNote('瀏覽器空間不夠，存不下這段錄音，請錄短一點。'); }
@@ -2653,7 +2670,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     el('vOff').setAttribute('aria-pressed', String(v === 'off')); el('vZh').setAttribute('aria-pressed', String(v === 'zh')); el('vTw').setAttribute('aria-pressed', String(v === 'tw'));
     syncVoiceIcon(); el('voicePop').hidden = true; el('voiceBtn').setAttribute('aria-expanded', 'false');
     if (v === 'zh') say('good');
-    if (v === 'tw') { const n = Object.keys(twClips).length; voiceNote(n ? `台語：已錄 ${n} 句` : '台語還沒錄音（到遊戲右上角「⋯」數據面板裡錄）'); } else voiceNote('');
+    if (v === 'tw') { if (twOf('pick')) { say('pick'); voiceNote('台語語音：意傳科技 鬥拍字'); } else voiceNote('這台電腦還沒有台語聲音：到右上角「⋯」裡的「台語語音」，按「一次放入 21 個聲音」'); } else voiceNote('');
   }
   function syncVoiceIcon() {
     const src = settings.voice === 'off' ? 'vOff' : settings.voice === 'tw' ? 'vTw' : 'vZh';
