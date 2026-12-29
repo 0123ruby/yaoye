@@ -190,6 +190,10 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
 .cuewrap { display: flex; align-items: center; gap: 18px; min-width: 0; }
 #gameCue { font-family: var(--font-display); font-size: clamp(26px, 3.4vw, 46px); line-height: 1.15; font-weight: 700; background: #f3eee4; color: #a75f45; padding: 4px 8px; border-radius: 10px; white-space: nowrap; }
 #gameCue[hidden] { display: none; }
+/* 動作提示框：大小固定。字的大小跟著框的寬度，說明永遠留兩行的高度，一行的時候放中間 */
+.caption { container-type: inline-size; }
+#gameCue { font-size: 20cqw; line-height: 1.2; }
+#gameHint { font-size: 8.8cqw; line-height: 1.4; height: 2.8em; display: flex; align-items: center; justify-content: center; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 #gameProgress { font-size: 20px; opacity: .9; white-space: nowrap; }
 .panel { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(243, 238, 228, .12); padding: 12px; overflow: auto; }
 .panel[hidden] { display: none; }
@@ -2008,7 +2012,6 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     const u = ih * 0.2;
     if (vidReady(key)) drawVid(key, ix + 8, iy + ih * 0.18, iw - 16, ih * 0.78, 10);
     else { elder(sx, ix + iw * 0.45, iy + ih * 0.72, u, poseFor(key, t, 0.7), t); drawArrowsFor(sx, key, ix + iw * 0.45, iy + ih * 0.72, u, t); }
-    sx.fillStyle = TEXT; sx.font = `700 ${Math.round(ih * 0.11)}px ${css('--font-display')}`; sx.textAlign = 'left'; sx.textBaseline = 'top'; sx.fillText('跟著做', ix + 12, iy + 10);
   }
   // 計時：上緣進度條＋正上方大秒數
   function drawTimer(left, score) {
