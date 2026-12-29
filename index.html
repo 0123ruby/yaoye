@@ -1976,7 +1976,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     sx.fillStyle = 'rgba(243, 238, 228, .72)'; sx.fillRect(0, 0, W, H);
     sx.fillStyle = TEXT; sx.textAlign = 'center'; sx.textBaseline = 'middle';
     sx.font = `700 ${Math.round(H * 0.22 * big)}px ${css('--font-display')}`;
-    sx.fillText(n > 0 ? String(n) : '開始！', W / 2, H * 0.45);
+    sx.fillText(goC.idx < 0 ? '準備' : n > 0 ? String(n) : '開始！', W / 2, H * 0.45);
     sx.font = `700 ${Math.round(H * 0.06)}px ${css('--font-body')}`; sx.fillStyle = SOFT;
     sx.fillText(`${playLen(season)} 秒內，做越多次越好`, W / 2, H * 0.72);
   }
@@ -2000,10 +2000,11 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     sx.fillStyle = 'rgba(79,70,64,.25)'; sx.fillRect(W / 2 - 1, by + bh * 0.22, 2, bh * 0.56);
     sx.fillStyle = TEXT; sx.font = `700 ${Math.round(bh * 0.5)}px ${css('--font-body')}`; sx.fillText(`${score} 分`, W / 2 + bw * 0.24, by + bh / 2 + 1);
   }
+  let goC = { idx: -1, at: 0 }, introTalk = false, introHow = false, introRun = 0;
   let introLen = 2.0; const INTRO_LEN = 2.0, GO_LEN = 3.6, TRIAL_MAX = 20, TRIAL_DONE_SHOW = 1.8, PLAY_LEN = 20;
   const playLen = k => k === 'winter' ? 30 : PLAY_LEN;
   const playTotal = () => playLen(season) + ((scenes[season] && scenes[season].bonus) || 0);   // 比賽中按「再看一次示範」每次多 5 秒
-  const REPLAY_LEN = 9;   // 冬天每格要停 2 秒，比賽時間給 30 秒
+  let REPLAY_LEN = 9;   // 冬天每格要停 2 秒，比賽時間給 30 秒
 
   // =========================================================
   // 比賽流程：拍頭貼 → 選季節 → 示範 → 試玩 → 3、2、1 → 20 秒 → 成績
@@ -2063,7 +2064,12 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     phase = p; phaseT = 0; el('voicePanel').hidden = true; if (p !== 'intro') introLen = INTRO_LEN; if (!['intro', 'trial', 'go', 'play'].includes(p)) stopVids(); swayLog = []; stableStart = null; lastSide = 0;
     if (p === 'trial') { trial = { best: 0, left: 0, right: 0, done: false, msg: '', doneT: 0, reps: [], cur: 0, side: 0, need: 4 }; }
     if (p === 'select') { renderSeasonButtons(); say('season'); }
-    if (p === 'intro') say(season);
+    if (p !== 'go') countRun++;
+    if (p === 'go') { goC = { idx: -1, at: 0 }; countTo(['three', 'two', 'one', 'start'], i => { goC.idx = i; goC.at = performance.now() / 1000; sfx(i < 3 ? 'tick' : 'go'); }); }
+    if (p === 'intro') {   // 示範慢慢說，說完才換下一頁；至少看完一次完整的動作
+      const k = introHow ? 'how_' + season : season, run = ++introRun; introHow = false; introLen = Math.max(4.4, talkLen(k)); introTalk = true;
+      if (!say(k, { onend: () => { if (run !== introRun) return; introTalk = false; if (phase === 'intro' && phaseT > 1) introLen = Math.min(introLen, Math.max(4.4, phaseT + 0.4)); } })) introTalk = false;
+    }
     if (p === 'trial') { say('trial', { queue: true }); recBuf = { frames: [], reps: [] }; recT = 0; }
     if (p === 'go' && recBuf && trial && trial.reps) recBuf.reps = trial.reps.map(v => +v.toFixed(2));
     if (p === 'play' && !recBuf) { recBuf = { frames: [], reps: [] }; recT = 0; }
@@ -2073,8 +2079,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   const fit = v => Math.max(MIN_TH, Math.min(SENS[sensor].max, v * 0.7));
   function stepTrial(now, dt) {
     const key = season, { dx, dy } = offset();
-    if (trial.done) { trial.doneT += dt; if (trial.doneT >= TRIAL_DONE_SHOW) startPhase('go'); return; }
-    const done = msg => { trial.done = true; trial.msg = msg; };
+    if (trial.done) { trial.doneT += dt; if (trial.doneT >= TRIAL_DONE_SHOW && (!trial.talk || trial.doneT > 5)) startPhase('go'); return; }
+    const done = msg => { trial.done = true; trial.msg = msg; const tr = trial; tr.talk = true; sfx('go'); if (!say(tr.reps.length >= tr.need ? 'done' : 'doneSome', { onend: () => { tr.talk = false; } })) tr.talk = false; };   // 說「完成」，說完才倒數
     const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
     if (key === 'spring' || key === 'autumn') {
       const v = key === 'spring' ? dy : -dy;
@@ -2082,18 +2088,18 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       // 傾出去（超過最小幅度）→ 回到中間附近，而且出去至少 0.4 秒，才算一次
       if (!trial.side) { if (v >= MIN_TH) { trial.side = 1; trial.cur = v; trial.t0 = now; } }
       else { trial.cur = Math.max(trial.cur, v); if (v <= MIN_TH * 0.5 && now - trial.t0 > 0.4) { trial.reps.push(trial.cur); trial.side = 0; trial.cur = 0; } }
-      if (trial.reps.length >= trial.need) { const a = avg(trial.reps); if (key === 'spring') PT.fwd = fit(a); else PT.back = fit(a); done(`很好！做了 ${trial.need} 次，平均 ${a.toFixed(1)} cm`); }
+      if (trial.reps.length >= trial.need) { const a = avg(trial.reps); if (key === 'spring') PT.fwd = fit(a); else PT.back = fit(a); done(`完成！做了 ${trial.need} 次，平均 ${a.toFixed(1)} cm`); }
     } else {   // 夏、冬：跟著提示的方向各做一次，順便量出每個方向的幅度
       const d = TRIAL_SEQ[key][Math.min(3, trial.reps.length)], v = proj(d);
       if (!trial.side) { if (v >= MIN_TH) { trial.side = 1; trial.cur = v; trial.t0 = now; } }
       else { trial.cur = Math.max(trial.cur, v); if (v <= MIN_TH * 0.5 && now - trial.t0 > 0.4) { trial.reps.push(trial.cur); trial.side = 0; trial.cur = 0; } }
-      if (trial.reps.length >= 4) { setDirTh(key); done('很好！左右都碰到了'); }
+      if (trial.reps.length >= 4) { setDirTh(key); done('完成！左右都碰到了'); }
     }
     if (!trial.done && phaseT >= TRIAL_MAX) {
       const a = trial.reps.length ? avg(trial.reps) : 0;
       if (key === 'spring') PT.fwd = a ? fit(a) : MIN_TH; if (key === 'autumn') PT.back = a ? fit(a) : MIN_TH;
       if (key === 'summer' || key === 'winter') setDirTh(key);
-      done(a ? `很好！就照你做的 ${trial.reps.length} 次來比` : '沒關係，我們用比較小的動作來比');
+      done(a ? `好！就照你做的 ${trial.reps.length} 次來比` : '沒關係，我們用比較小的動作來比');
     }
   }
   function setDirTh(key) {   // 每個方向用試玩的平均，沒做到的方向用最小門檻
@@ -2111,9 +2117,9 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     phaseT += dt;
     if (phase === 'start') return;
     if (phase === 'select') { if (demoOn && phaseT > 2) chooseSeason(LEVELS[demoSeasonIdx++ % 4].key); return; }
-    if (phase === 'intro') { if (phaseT >= introLen) { introLen = INTRO_LEN; startPhase('trial'); } return; }
+    if (phase === 'intro') { if (phaseT >= introLen && (!introTalk || phaseT >= introLen + 5)) { introLen = INTRO_LEN; startPhase('trial'); } return; }
     if (phase === 'trial') { stepTrial(now, dt); return; }
-    if (phase === 'go') { if (phaseT >= GO_LEN) startPhase('play'); return; }
+    if (phase === 'go') { const e = goC.idx < 0 ? 0 : performance.now() / 1000 - goC.at; phaseT = goC.idx < 0 ? 0 : goC.idx + (goC.idx < 3 ? Math.min(0.99, e) : e); if (phaseT >= GO_LEN) startPhase('play'); return; }   // 數字由聲音帶著走
     if (phase === 'result') { if (demoOn && phaseT > 4.5) startPhase('select'); return; }
     { const sc = scenes[season];
       if (sc.replayT > 0) { phaseT -= dt; sc.replayT -= dt; if (sc.replayT <= 0) { sc.bonus = (sc.bonus || 0) + 5; sc.bonusAt = now; } return; }   // 看示範時暫停計時、不計分
@@ -2440,8 +2446,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     autumn: '秋天，來割稻囉！身體往後靠，再坐回來！', winter: '冬天，來跳格子囉！格子在哪邊，就往哪邊靠，停住兩秒！',
     safe: '開始之前，提醒您兩件事！請坐在有靠背、有扶手的椅子上。玩的時候如果有任何不舒服，請馬上停下來！',
     choose: '請問您是新來的，還是玩過的呢？', pick: '來，點一下自己的照片！',
-    newface: '歡迎您！先拍一張漂亮的照片，再填上名字！', oldface: '歡迎回來！準備好了，就按開始！',
-    camready: '看著鏡頭，準備好就按拍照！', smile: '看鏡頭，笑一個！', shotdone: '拍好了！真好看！', season: '想玩哪一個季節呢？選一個吧！',
+    newface: '先拍一張照片吧！', oldface: '歡迎回來！',
+    done: '完成！做得很棒！', doneSome: '好，那我們準備開始囉！', season: '想玩哪一個季節呢？選一個吧！',
     how_spring: '春天來播種囉！看到發亮的那一格，身體往前傾，再坐回來，就插好一株秧苗！插越多，分數越高喔！',
     how_summer: '夏天來抓螢火蟲囉！身體往左、往右慢慢搖，網子會跟著您動，碰到螢火蟲就抓到了！',
     how_autumn: '秋天來割稻囉！身體往後靠，再坐回來，就割下一叢稻子！割越多，分數越高喔！',
@@ -2472,10 +2478,10 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
   if (window.claude && window.claude.use) window.claude.use('tts').then(async t => { ttsNs = t; if (!t) return; const L = t.languages ? await t.languages().catch(() => null) : null; ttsZh = !L || L.some(x => /^(zh|cmn)/i.test(x)); if (!document.getElementById('voicePanel').hidden) renderVoices(); }).catch(() => {});
   // 說話：「自然」的聲音要連網路，開口會慢一點，所以剛停掉上一句不能馬上接下一句；沒出聲會再試一次，還是不行就換電腦裡的聲音
-  let talkGen = 0, talkKeep = [];
-  function hush() { talkGen++; talkKeep = []; if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (window.speechSynthesis) speechSynthesis.cancel(); if (ttsNs) { try { ttsNs.stop().catch(() => {}); } catch (e) {} } }
+  let talkGen = 0, talkKeep = [], lastCancel = -1e9;
+  function hush() { talkGen++; talkKeep = []; if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (window.speechSynthesis) speechSynthesis.cancel(); lastCancel = performance.now(); if (ttsNs) { try { ttsNs.stop().catch(() => {}); } catch (e) {} } }
   function speakZh(text, o = {}) {   // o：slow 說慢一點、queue 等上一句說完再說、onstart／onend 開口和說完的時候
-    const tone = TONES[settings.tone] || TONES.lively, rate = o.slow ? Math.min(1, tone.rate) : tone.rate;   // 說明和提醒比較長，再活潑也不要說太快
+    const tone = TONES[settings.tone] || TONES.lively, rate = Math.min(tone.rate, o.max || 9);
     const start = () => { if (o.onstart) { const g = o.onstart; o.onstart = null; g(); } }, end = () => { if (o.onend) { const g = o.onend; o.onend = null; g(); } };
     if (ttsNs && ttsZh && (settings.voiceId === 'claude' || !zhVoice)) { start(); (o.queue ? ttsNs.add(text, { language: 'zh-TW', rate }) : ttsNs.speak(text, { language: 'zh-TW', rate })).then(end, end); return; }
     if (!zhVoice) { start(); end(); return; }
@@ -2500,7 +2506,43 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       if (!o.queue) setTimeout(again, 3000);
       if (speechSynthesis.paused) speechSynthesis.resume();
     };
-    if (busy && !o.queue) setTimeout(() => run(zhVoice, 2), 120); else run(zhVoice, 2);
+    if ((busy && !o.queue) || performance.now() - lastCancel < 150) setTimeout(() => run(zhVoice, 2), 120); else run(zhVoice, 2);
+  }
+  // 長的句子要慢慢說：看示範那一頁最慢
+  function slowOf(key) { return ELDER_STY[key] ? 0.8 : key.startsWith('how_') ? 0.85 : key === 'safe' ? 0.9 : key === 'trial' || key.startsWith('done') ? 0.95 : 9; }
+  function talkLen(key) { return settings.voice === 'off' ? 0 : 1 + CUE[key].length / (4.3 * Math.min((TONES[settings.tone] || TONES.lively).rate, slowOf(key))); }   // 大約要說幾秒
+  // 倒數：聲音真的開口的那一刻，畫面才換數字；聲音沒出來就改成每秒一個數
+  let countRun = 0;
+  function countTo(keys, onShow, onEnd) {
+    const run = ++countRun, live = () => run === countRun; let idx = -1, t = 0, quiet = false;
+    const last = keys.length - 1;
+    const show = i => {
+      if (!live() || i <= idx || i > last) return; idx = i; onShow(i); clearTimeout(t);
+      if (i === last) t = setTimeout(() => { if (live() && onEnd) onEnd(); }, 900);
+      else t = setTimeout(beat, quiet ? 1000 : 2600);
+    };
+    const beat = () => { if (!live()) return; if (!quiet) { quiet = true; hush(); } show(idx + 1); };
+    if (settings.voice === 'off') { quiet = true; show(0); return; }
+    if (settings.voice === 'tw') {
+      hush(); const next = i => { if (!live() || quiet || i > last) return; const a = twClips[keys[i]] ? new Audio(twClips[keys[i]]) : null, on = () => { if (live() && !quiet && idx < i) { show(i); setTimeout(() => next(i + 1), 1000); } }; if (!a) return on(); curAudio = a; a.onplaying = on; a.play().catch(on); };
+      next(0); return;
+    }
+    if (ttsNs && ttsZh && (settings.voiceId === 'claude' || !zhVoice)) {
+      const off = ttsNs.onLine(({ line }) => { if (!quiet) show(line); }); t = setTimeout(beat, 3000);
+      ttsNs.speak(keys.map(k => ({ text: CUE[k] })), { language: 'zh-TW' }).then(off, () => { off(); if (idx < last) beat(); }); return;
+    }
+    if (!zhVoice) { quiet = true; show(0); return; }
+    const tone = TONES[settings.tone] || TONES.lively, nat = isNat(zhVoice);
+    hush(); t = setTimeout(beat, 3000);
+    const one = i => {
+      if (!live() || quiet || i > last) return;
+      const u = new SpeechSynthesisUtterance(CUE[keys[i]]); u.voice = zhVoice; u.lang = zhVoice.lang; u.rate = 1; u.pitch = nat ? 1 + (tone.pitch[0] - 1) * 0.45 : tone.pitch[i % 3]; talkKeep.push(u);
+      let t0 = 0; u.onstart = () => { t0 = Date.now(); if (!quiet) show(i); };
+      if (!nat) u.onend = () => setTimeout(() => one(i + 1), Math.max(0, 900 - (Date.now() - t0)));   // 電腦音說得很快，每個數至少停 0.9 秒
+      speechSynthesis.speak(u);
+    };
+    const all = () => { if (nat) keys.forEach((k, i) => one(i)); else one(0); };   // 連網的聲音先全部排好，才不會每個數都要等
+    setTimeout(all, 150);   // 剛停掉上一句就馬上說，瀏覽器會吃掉
   }
   function say(key, o = {}) {
     if (settings.voice === 'off' || !CUE[key]) return false;
@@ -2511,7 +2553,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       if (curAudio) { try { curAudio.pause(); } catch (e) {} }
       curAudio = a; a.play().catch(() => {}); return true;
     }
-    speakZh(o.text || CUE[key], Object.assign({ slow: key === 'safe' || key.startsWith('how_') }, o)); return true;
+    speakZh(o.text || CUE[key], Object.assign({ max: slowOf(key) }, o)); return true;
   }
   function renderVoices() {
     const add = (box, n, d, on, fn) => { const b = document.createElement('button'), sm = document.createElement('small'); b.className = 'vopt'; b.setAttribute('aria-pressed', String(on)); b.textContent = n; sm.textContent = d; b.appendChild(sm); b.addEventListener('click', () => { fn(); saveSettings(); pickVoice(); renderVoices(); hush(); speakZh('來，我們一起玩吧！身體往前傾，哇，好棒喔！'); }); box.appendChild(b); };
@@ -2544,12 +2586,6 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   }
   let finalTick = 99, cueNow = null, cueSince = 0, cueSaid = null, lastSay = 0, goSaid = -1, holdTick = 0;
   function stepVoice(now) {
-    if (phase === 'go') {
-      const n = 3 - Math.floor(phaseT);
-      if (n !== goSaid) { goSaid = n; if (n > 0) sfx('tick'); else if (n === 0) sfx('go');
-        if (settings.voice === 'tw') { if (n >= 0) say(['start', 'one', 'two', 'three'][n]); }
-        else if (n === 3) say('three', { text: '三！二！一！開始囉！' }); }   // 一口氣說完，才不會一句蓋掉一句
-    } else goSaid = -1;
     const c = cueKey(now);
     if (c !== cueNow) { cueNow = c; cueSince = now; }
     if (phase === 'play' && !(scenes[season].replayT > 0)) { const n = Math.ceil(playTotal() - phaseT); if (n <= 5 && n > 0 && n !== finalTick) sfx('tick'); finalTick = n; } else finalTick = 99;
@@ -2627,7 +2663,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   const camV = el('camVideo');
   function show(id, on) { el(id).hidden = !on; }
   function camStop() {
-    camTimer = null; show('camCount', false);
+    if (camTimer) { camTimer = null; countRun++; hush(); } show('camCount', false);
     if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
     camV.srcObject = null; show('camVideo', false); show('photoPreview', true);
   }
@@ -2647,7 +2683,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } }, audio: false });
       camV.srcObject = camStream; await camV.play().catch(() => {});
       show('camVideo', true); show('photoPreview', false);
-      show('camOpen', false); show('camShot', true); show('camRetake', false); show('camNote', false); say('camready');
+      show('camOpen', false); show('camShot', true); show('camRetake', false); show('camNote', false);
     } catch (err) {
       const blocked = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
       camFail(blocked ? '鏡頭沒有開權限：網址列旁的鏡頭圖示改成「允許」再按一次。' : '找不到鏡頭，請改用「選擇照片」。', blocked);
@@ -2662,22 +2698,11 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     camStop(); show('camShot', false); show('camRetake', true);
   }
   el('camOpen').addEventListener('click', camOpen);
-  // 拍照：「看鏡頭，笑一個！」→ 三、二、一，數字跟著聲音走；沒有聲音時就照每秒一個數
-  let camRun = 0;
+  // 拍照：只數「三、二、一」，數字跟著聲音走
   el('camShot').addEventListener('click', () => {
     if (camTimer || !camStream) return;
-    const run = ++camRun, ok = () => run === camRun && camStream; camTimer = true; show('camShot', false);
-    // 說一句：開口時叫 onShow，至少停 min 毫秒，說完再往下；最多等 max 毫秒，不會卡住
-    const step = (key, min, max, onShow, next) => {
-      let shown = false, ended = false, t0 = 0, gone = false;
-      const go = () => { if (!gone && ok()) { gone = true; next(); } };
-      const reveal = () => { if (shown || !ok()) return; shown = true; t0 = Date.now(); onShow(); if (ended) setTimeout(go, min); setTimeout(go, max); };
-      const spoke = say(key, { onstart: reveal, onend: () => { ended = true; if (shown) setTimeout(go, Math.max(0, min - (Date.now() - t0))); } });
-      if (!spoke) { ended = true; reveal(); } else setTimeout(reveal, 1500);
-    };
-    const num = n => () => { el('camCount').textContent = n; show('camCount', true); sfx('tick'); };
-    step('smile', 900, 3200, () => { el('camCount').textContent = '笑'; show('camCount', true); },
-      () => step('three', 900, 1500, num(3), () => step('two', 900, 1500, num(2), () => step('one', 900, 1500, num(1), () => { show('camCount', false); camSnap(); say('shotdone'); }))));
+    camTimer = true; show('camShot', false);
+    countTo(['three', 'two', 'one'], i => { el('camCount').textContent = 3 - i; show('camCount', true); }, () => { show('camCount', false); camSnap(); });
   });
   el('camRetake').addEventListener('click', () => { pendingPhoto = null; camOpen(); });
   el('photoInput').addEventListener('change', e => {
@@ -3033,8 +3058,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     stopDemo(); startPhase('select'); flashNote('換一個季節');
   });
   el('replay').addEventListener('click', () => {
-    if (phase === 'play') { const sc = scenes[season]; if (!(sc.replayT > 0)) { sc.replayT = REPLAY_LEN; say('how_' + season); } return; }   // 比賽中：暫停看示範，看完多 5 秒，分數保留
-    if (['intro', 'trial', 'go'].includes(phase)) { scenes[season] = newScene(season); introLen = REPLAY_LEN; startPhase('intro'); say('how_' + season); }
+    if (phase === 'play') { const sc = scenes[season]; if (!(sc.replayT > 0)) { REPLAY_LEN = Math.max(9, talkLen('how_' + season)); sc.replayT = REPLAY_LEN; say('how_' + season); } return; }   // 比賽中：暫停看示範，看完多 5 秒，分數保留
+    if (['intro', 'trial', 'go'].includes(phase)) { scenes[season] = newScene(season); introHow = true; startPhase('intro'); }
   });
   function setEva(v) { eva = v; el('eva1').setAttribute('aria-pressed', String(v === 1)); el('eva2').setAttribute('aria-pressed', String(v === 2)); calibrate(true); }
   function setSensor(m) {
