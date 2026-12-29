@@ -343,10 +343,23 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
 #resultPanel .sheet.res { width: min(860px, 72%); gap: 20px; background: #fffdf7; border: 5px solid #fff; box-shadow: 0 0 0 2px #dccfb2, 0 18px 44px rgba(70,90,50,.28); padding-top: 22px; }
 /* 提醒、選長輩、拍照、選季節、選聲音：外框都一樣大，換頁時不會忽大忽小；視窗小就整張等比例縮小 */
 #startPanel:not(.welcome) .sheet, #seasonPanel .sheet, #voicePanel .sheet { width: 820px; height: 580px; max-width: none; flex: none; padding: 26px 34px; justify-content: center; zoom: var(--frame-z, 1); }
+/* 標題：每一頁同樣大小、固定在同一個高度，下面的內容自己置中 */
+#startPanel:not(.welcome) .sheet, #seasonPanel .sheet { justify-content: flex-start; gap: 12px; }
+#startPanel:not(.welcome) .sheet > h3, #seasonPanel .sheet > h3, .sheet .safe-h { font-size: 58px; line-height: 76px; height: 76px; flex: none; letter-spacing: .04em; white-space: nowrap; }
+.sheet .safe-h { font-size: 44px; }
+#stepChoose, #stepPick, #stepWho { flex: 1; min-height: 0; justify-content: flex-start; padding-bottom: 14px; }
+#stepChoose .choose, #stepPick .pgrid, #stepWho .who { margin-top: auto; margin-bottom: auto; }
+#stepSafe { flex: 1; min-height: 0; justify-content: flex-start; gap: 14px; }
+#seasonPanel .seasons { margin: auto 0; }
+#stepPick .lead, #stepChoose .lead { font-size: 25px; }
 #stepWho .who { flex-direction: row; justify-content: center; gap: 36px; }
 #stepWho .who-fields { width: 360px; }
 #stepWho:has(#seatWarn:not([hidden])) .seatcheck { display: none; }
-#stepPick .pgrid { max-height: 310px; }
+#stepPick .pgrid { max-height: 300px; gap: 8px; }
+#stepPick .pchip { width: 136px; font-size: 22px; padding: 6px 4px 8px; }
+#stepPick .pchip img { width: 124px; height: 124px; }
+#stepPick .pgrid.few .pchip { width: 172px; font-size: 25px; }
+#stepPick .pgrid.few .pchip img { width: 158px; height: 158px; }
 #voicePanel { z-index: 8; background: rgba(243, 238, 228, .6); }
 .vsec { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .vsec > p { margin: 0; font-size: 19px; color: #6d625a; }
@@ -2177,7 +2190,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   function plGet(id) { return plLoad().find(p => p.id === id) || null; }
   let selectedPid = null;
   function renderPlayers() {
-    const a = plLoad().sort((x, y) => y.last - x.last), box = el('pchips'); box.innerHTML = '';
+    const a = plLoad().sort((x, y) => y.last - x.last), box = el('pchips'); box.innerHTML = ''; box.classList.toggle('few', a.length <= 4);
     el('chooseOld').disabled = a.length === 0; el('chooseOldSub').textContent = a.length ? `共 ${a.length} 位，點自己的頭像` : '還沒有人玩過';
     for (const p of a) {
       const b = document.createElement('button'); b.className = 'pchip';
@@ -2698,10 +2711,10 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     }
   }
   function camSnap() {
-    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d');
     const w = camV.videoWidth, h = camV.videoHeight, m = Math.min(w, h);
-    g.translate(128, 0); g.scale(-1, 1);
-    g.drawImage(camV, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 128, 128);
+    g.translate(240, 0); g.scale(-1, 1);
+    g.drawImage(camV, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 240, 240);
     pendingPhoto = c.toDataURL('image/jpeg', 0.85); el('photoPreview').src = pendingPhoto;
     camStop(); show('camShot', false); show('camRetake', true);
   }
@@ -2718,8 +2731,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     const f = e.target.files && e.target.files[0]; if (!f) return;
     const img = new Image();
     img.onload = () => {
-      const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), m = Math.min(img.width, img.height);
-      g.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128);
+      const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d'), m = Math.min(img.width, img.height);
+      g.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 240, 240);
       pendingPhoto = c.toDataURL('image/jpeg', 0.8); el('photoPreview').src = pendingPhoto; URL.revokeObjectURL(img.src);
     };
     img.src = URL.createObjectURL(f);
