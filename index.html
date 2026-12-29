@@ -2195,7 +2195,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   function showStep(k) {
     if (k === 'welcome' && el('stepWelcome').hidden) { wsStart = 0; wsParts = []; }
     el('stepWelcome').hidden = k !== 'welcome'; el('startPanel').classList.toggle('welcome', k === 'welcome'); el('stepChoose').hidden = k !== 'choose'; el('stepSafe').hidden = k !== 'safe'; el('startPanel').classList.toggle('safe', k === 'safe'); if (k === 'safe') { drawSafePic(); say('safe'); }
-    if (k === 'welcome') hush(); if (k === 'choose') say('choose'); if (k === 'pick') say('pick'); if (k === 'who') say(selectedPid ? 'oldface' : 'newface'); el('stepPick').hidden = k !== 'pick'; el('stepWho').hidden = k !== 'who';
+    if (k === 'welcome') hush(); if (k === 'choose') say('choose'); if (k === 'pick') say('pick'); if (k === 'who' && !selectedPid) say('newface'); el('stepPick').hidden = k !== 'pick'; el('stepWho').hidden = k !== 'who';
     if (k !== 'who') camStop();
   }
   function selectPlayer(id) {
@@ -2445,9 +2445,9 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     spring: '春天，來播種囉！身體往前傾，再坐回來！', summer: '夏天，來抓螢火蟲囉！身體往左、往右搖！',
     autumn: '秋天，來割稻囉！身體往後靠，再坐回來！', winter: '冬天，來跳格子囉！格子在哪邊，就往哪邊靠，停住兩秒！',
     safe: '開始之前，提醒您兩件事！請坐在有靠背、有扶手的椅子上。玩的時候如果有任何不舒服，請馬上停下來！',
-    choose: '請問您是新來的，還是玩過的呢？', pick: '來，點一下自己的照片！',
-    newface: '先拍一張照片吧！', oldface: '歡迎回來！',
-    done: '完成！做得很棒！', doneSome: '好，那我們準備開始囉！', season: '想玩哪一個季節呢？選一個吧！',
+    choose: '你有沒有玩過搖曳時光呢？', pick: '歡迎回來！',
+    newface: '先拍一張照片吧！',
+    done: '完成！做得很棒！', doneSome: '好，那我們準備開始囉！', season: '想玩哪一個季節呢？',
     how_spring: '春天來播種囉！看到發亮的那一格，身體往前傾，再坐回來，就插好一株秧苗！插越多，分數越高喔！',
     how_summer: '夏天來抓螢火蟲囉！身體往左、往右慢慢搖，網子會跟著您動，碰到螢火蟲就抓到了！',
     how_autumn: '秋天來割稻囉！身體往後靠，再坐回來，就割下一叢稻子！割越多，分數越高喔！',
