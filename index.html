@@ -2062,9 +2062,9 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   function startPhase(p) {
     phase = p; phaseT = 0; el('voicePanel').hidden = true; if (p !== 'intro') introLen = INTRO_LEN; if (!['intro', 'trial', 'go', 'play'].includes(p)) stopVids(); swayLog = []; stableStart = null; lastSide = 0;
     if (p === 'trial') { trial = { best: 0, left: 0, right: 0, done: false, msg: '', doneT: 0, reps: [], cur: 0, side: 0, need: 4 }; }
-    if (p === 'select') renderSeasonButtons();
+    if (p === 'select') { renderSeasonButtons(); say('season'); }
     if (p === 'intro') say(season);
-    if (p === 'trial') { say('trial'); recBuf = { frames: [], reps: [] }; recT = 0; }
+    if (p === 'trial') { say('trial', { queue: true }); recBuf = { frames: [], reps: [] }; recT = 0; }
     if (p === 'go' && recBuf && trial && trial.reps) recBuf.reps = trial.reps.map(v => +v.toFixed(2));
     if (p === 'play' && !recBuf) { recBuf = { frames: [], reps: [] }; recT = 0; }
     if (p === 'select' || p === 'start') recBuf = null;
@@ -2188,7 +2188,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   }
   function showStep(k) {
     if (k === 'welcome' && el('stepWelcome').hidden) { wsStart = 0; wsParts = []; }
-    el('stepWelcome').hidden = k !== 'welcome'; el('startPanel').classList.toggle('welcome', k === 'welcome'); el('stepChoose').hidden = k !== 'choose'; el('stepSafe').hidden = k !== 'safe'; el('startPanel').classList.toggle('safe', k === 'safe'); if (k === 'safe') { drawSafePic(); say('safe'); } el('stepPick').hidden = k !== 'pick'; el('stepWho').hidden = k !== 'who';
+    el('stepWelcome').hidden = k !== 'welcome'; el('startPanel').classList.toggle('welcome', k === 'welcome'); el('stepChoose').hidden = k !== 'choose'; el('stepSafe').hidden = k !== 'safe'; el('startPanel').classList.toggle('safe', k === 'safe'); if (k === 'safe') { drawSafePic(); say('safe'); }
+    if (k === 'welcome') hush(); if (k === 'choose') say('choose'); if (k === 'pick') say('pick'); if (k === 'who') say(selectedPid ? 'oldface' : 'newface'); el('stepPick').hidden = k !== 'pick'; el('stepWho').hidden = k !== 'who';
     if (k !== 'who') camStop();
   }
   function selectPlayer(id) {
@@ -2341,7 +2342,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     drawRecord();
   }
   function finishRound() {
-    sfx('end'); say('timeup');
+    sfx('end'); say('timeup', { text: scenes[season].score > 0 ? `時間到！您得了 ${scenes[season].score} 分，好棒喔！` : '時間到！沒關係，我們再玩一次！' });
     recSave(scenes[season].score);
     const score = scenes[season].score;
     lastEntry = { pid: player.pid, name: player.name, score, t: Date.now(), demo: player.demo };
@@ -2435,9 +2436,12 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
 
   // 語音提示的句子（中文直接念；台語用工作人員錄的音）
   const CUE = {
-    spring: '春天，播種。身體往前傾，再坐回來', summer: '夏天，抓螢火蟲。身體往左、往右搖',
-    autumn: '秋天，割稻。身體往後靠，再坐回來', winter: '冬天，跳格子。格子在哪邊，就往哪邊靠，停住兩秒',
+    spring: '春天，來播種囉！身體往前傾，再坐回來！', summer: '夏天，來抓螢火蟲囉！身體往左、往右搖！',
+    autumn: '秋天，來割稻囉！身體往後靠，再坐回來！', winter: '冬天，來跳格子囉！格子在哪邊，就往哪邊靠，停住兩秒！',
     safe: '開始之前，提醒您兩件事！請坐在有靠背、有扶手的椅子上。玩的時候如果有任何不舒服，請馬上停下來！',
+    choose: '請問您是新來的，還是玩過的呢？', pick: '來，點一下自己的照片！',
+    newface: '歡迎您！先拍一張漂亮的照片，再填上名字！', oldface: '歡迎回來！準備好了，就按開始！',
+    camready: '看著鏡頭，準備好就按拍照！', smile: '看鏡頭，笑一個！', shotdone: '拍好了！真好看！', season: '想玩哪一個季節呢？選一個吧！',
     how_spring: '春天來播種囉！看到發亮的那一格，身體往前傾，再坐回來，就插好一株秧苗！插越多，分數越高喔！',
     how_summer: '夏天來抓螢火蟲囉！身體往左、往右慢慢搖，網子會跟著您動，碰到螢火蟲就抓到了！',
     how_autumn: '秋天來割稻囉！身體往後靠，再坐回來，就割下一叢稻子！割越多，分數越高喔！',
@@ -2467,23 +2471,47 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   }
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
   if (window.claude && window.claude.use) window.claude.use('tts').then(async t => { ttsNs = t; if (!t) return; const L = t.languages ? await t.languages().catch(() => null) : null; ttsZh = !L || L.some(x => /^(zh|cmn)/i.test(x)); if (!document.getElementById('voicePanel').hidden) renderVoices(); }).catch(() => {});
-  function hush() { if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (window.speechSynthesis) speechSynthesis.cancel(); if (ttsNs) { try { ttsNs.stop().catch(() => {}); } catch (e) {} } }
-  function speakZh(text, slow) {
-    const tone = TONES[settings.tone] || TONES.lively, rate = slow ? Math.min(1, tone.rate) : tone.rate;   // 說明和提醒比較長，再活潑也不要說太快
-    if (ttsNs && ttsZh && (settings.voiceId === 'claude' || !zhVoice)) { ttsNs.speak(text, { language: 'zh-TW', rate }).catch(() => {}); return; }
-    if (!zhVoice) return;
-    speechSynthesis.cancel();
-    const nat = isNat(zhVoice), parts = nat ? [text] : (text.match(/[^！。？]+[！。？]?/g) || [text]);
-    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.voice = zhVoice; u.lang = zhVoice.lang; u.rate = rate; u.pitch = nat ? 1 + (tone.pitch[0] - 1) * 0.45 : tone.pitch[i % 3]; speechSynthesis.speak(u); });
+  // 說話：「自然」的聲音要連網路，開口會慢一點，所以剛停掉上一句不能馬上接下一句；沒出聲會再試一次，還是不行就換電腦裡的聲音
+  let talkGen = 0, talkKeep = [];
+  function hush() { talkGen++; talkKeep = []; if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (window.speechSynthesis) speechSynthesis.cancel(); if (ttsNs) { try { ttsNs.stop().catch(() => {}); } catch (e) {} } }
+  function speakZh(text, o = {}) {   // o：slow 說慢一點、queue 等上一句說完再說、onstart／onend 開口和說完的時候
+    const tone = TONES[settings.tone] || TONES.lively, rate = o.slow ? Math.min(1, tone.rate) : tone.rate;   // 說明和提醒比較長，再活潑也不要說太快
+    const start = () => { if (o.onstart) { const g = o.onstart; o.onstart = null; g(); } }, end = () => { if (o.onend) { const g = o.onend; o.onend = null; g(); } };
+    if (ttsNs && ttsZh && (settings.voiceId === 'claude' || !zhVoice)) { start(); (o.queue ? ttsNs.add(text, { language: 'zh-TW', rate }) : ttsNs.speak(text, { language: 'zh-TW', rate })).then(end, end); return; }
+    if (!zhVoice) { start(); end(); return; }
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if (!o.queue) { talkGen++; talkKeep = []; if (busy) speechSynthesis.cancel(); }
+    const gen = talkGen;
+    const run = (voice, tries) => {
+      if (gen !== talkGen) return;
+      const nat = isNat(voice), parts = nat ? [text] : (text.match(/[^！。？]+[！。？]?/g) || [text]); let began = false, over = false;
+      const again = () => {   // 沒出聲：先重試，再換成不用網路的聲音
+        if (began || over || gen !== talkGen) return; over = true;
+        const local = zhVoices.find(v => !isNat(v)); speechSynthesis.cancel();
+        if (tries > 0) setTimeout(() => run(tries === 1 && local ? local : voice, tries - 1), 150); else { start(); end(); }
+      };
+      parts.forEach((p, i) => {
+        const u = new SpeechSynthesisUtterance(p); u.voice = voice; u.lang = voice.lang; u.rate = rate; u.pitch = nat ? 1 + (tone.pitch[0] - 1) * 0.45 : tone.pitch[i % 3];
+        u.onstart = () => { began = true; start(); };
+        u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') again(); };
+        if (i === parts.length - 1) u.onend = () => { if (began && !over) end(); };
+        talkKeep.push(u); if (talkKeep.length > 12) talkKeep.shift(); speechSynthesis.speak(u);   // 留著，不然瀏覽器會提早丟掉、說到一半沒聲音
+      });
+      if (!o.queue) setTimeout(again, 3000);
+      if (speechSynthesis.paused) speechSynthesis.resume();
+    };
+    if (busy && !o.queue) setTimeout(() => run(zhVoice, 2), 120); else run(zhVoice, 2);
   }
-  function say(key) {
-    if (settings.voice === 'off' || !CUE[key]) return;
-    if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
+  function say(key, o = {}) {
+    if (settings.voice === 'off' || !CUE[key]) return false;
     if (settings.voice === 'tw') {
-      if (!twClips[key]) { if (key.startsWith('how_') && twClips[key.slice(4)]) key = key.slice(4); else return; }
-      curAudio = new Audio(twClips[key]); curAudio.play().catch(() => {}); return;
+      if (!twClips[key]) { if (key.startsWith('how_') && twClips[key.slice(4)]) key = key.slice(4); else return false; }
+      const a = new Audio(twClips[key]); if (o.onstart) a.onplaying = o.onstart; if (o.onend) a.onended = o.onend;
+      if (o.queue && curAudio && !curAudio.ended && !curAudio.paused) { curAudio.addEventListener('ended', () => { curAudio = a; a.play().catch(() => {}); }); return true; }
+      if (curAudio) { try { curAudio.pause(); } catch (e) {} }
+      curAudio = a; a.play().catch(() => {}); return true;
     }
-    speakZh(CUE[key], key === 'safe' || key.startsWith('how_'));
+    speakZh(o.text || CUE[key], Object.assign({ slow: key === 'safe' || key.startsWith('how_') }, o)); return true;
   }
   function renderVoices() {
     const add = (box, n, d, on, fn) => { const b = document.createElement('button'), sm = document.createElement('small'); b.className = 'vopt'; b.setAttribute('aria-pressed', String(on)); b.textContent = n; sm.textContent = d; b.appendChild(sm); b.addEventListener('click', () => { fn(); saveSettings(); pickVoice(); renderVoices(); hush(); speakZh('來，我們一起玩吧！身體往前傾，哇，好棒喔！'); }); box.appendChild(b); };
@@ -2518,7 +2546,9 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   function stepVoice(now) {
     if (phase === 'go') {
       const n = 3 - Math.floor(phaseT);
-      if (n !== goSaid) { goSaid = n; if (n > 0) { sfx('tick'); say(['one', 'two', 'three'][n - 1]); } else if (n === 0) { sfx('go'); say('start'); } }
+      if (n !== goSaid) { goSaid = n; if (n > 0) sfx('tick'); else if (n === 0) sfx('go');
+        if (settings.voice === 'tw') { if (n >= 0) say(['start', 'one', 'two', 'three'][n]); }
+        else if (n === 3) say('three', { text: '三！二！一！開始囉！' }); }   // 一口氣說完，才不會一句蓋掉一句
     } else goSaid = -1;
     const c = cueKey(now);
     if (c !== cueNow) { cueNow = c; cueSince = now; }
@@ -2597,7 +2627,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   const camV = el('camVideo');
   function show(id, on) { el(id).hidden = !on; }
   function camStop() {
-    if (camTimer) { clearInterval(camTimer); camTimer = null; } show('camCount', false);
+    camTimer = null; show('camCount', false);
     if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
     camV.srcObject = null; show('camVideo', false); show('photoPreview', true);
   }
@@ -2617,7 +2647,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } }, audio: false });
       camV.srcObject = camStream; await camV.play().catch(() => {});
       show('camVideo', true); show('photoPreview', false);
-      show('camOpen', false); show('camShot', true); show('camRetake', false); show('camNote', false);
+      show('camOpen', false); show('camShot', true); show('camRetake', false); show('camNote', false); say('camready');
     } catch (err) {
       const blocked = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
       camFail(blocked ? '鏡頭沒有開權限：網址列旁的鏡頭圖示改成「允許」再按一次。' : '找不到鏡頭，請改用「選擇照片」。', blocked);
@@ -2632,13 +2662,22 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     camStop(); show('camShot', false); show('camRetake', true);
   }
   el('camOpen').addEventListener('click', camOpen);
+  // 拍照：「看鏡頭，笑一個！」→ 三、二、一，數字跟著聲音走；沒有聲音時就照每秒一個數
+  let camRun = 0;
   el('camShot').addEventListener('click', () => {
     if (camTimer || !camStream) return;
-    let n = 3; el('camCount').textContent = n; show('camCount', true); show('camShot', false);
-    camTimer = setInterval(() => {
-      n--; if (n > 0) { el('camCount').textContent = n; return; }
-      clearInterval(camTimer); camTimer = null; show('camCount', false); camSnap();
-    }, 1000);
+    const run = ++camRun, ok = () => run === camRun && camStream; camTimer = true; show('camShot', false);
+    // 說一句：開口時叫 onShow，至少停 min 毫秒，說完再往下；最多等 max 毫秒，不會卡住
+    const step = (key, min, max, onShow, next) => {
+      let shown = false, ended = false, t0 = 0, gone = false;
+      const go = () => { if (!gone && ok()) { gone = true; next(); } };
+      const reveal = () => { if (shown || !ok()) return; shown = true; t0 = Date.now(); onShow(); if (ended) setTimeout(go, min); setTimeout(go, max); };
+      const spoke = say(key, { onstart: reveal, onend: () => { ended = true; if (shown) setTimeout(go, Math.max(0, min - (Date.now() - t0))); } });
+      if (!spoke) { ended = true; reveal(); } else setTimeout(reveal, 1500);
+    };
+    const num = n => () => { el('camCount').textContent = n; show('camCount', true); sfx('tick'); };
+    step('smile', 900, 3200, () => { el('camCount').textContent = '笑'; show('camCount', true); },
+      () => step('three', 900, 1500, num(3), () => step('two', 900, 1500, num(2), () => step('one', 900, 1500, num(1), () => { show('camCount', false); camSnap(); say('shotdone'); }))));
   });
   el('camRetake').addEventListener('click', () => { pendingPhoto = null; camOpen(); });
   el('photoInput').addEventListener('change', e => {
@@ -2699,8 +2738,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     stopDemo(); closeDrawer(); el('lbDrawer').classList.remove('open'); camStop(); startPhase('start');
   });
   el('welcomeGo').addEventListener('click', () => { stopDemo(); showStep('safe'); });
-  el('safeGo').addEventListener('click', () => { hush(); showStep('choose'); });
-  el('safeBack').addEventListener('click', () => { hush(); showStep('welcome'); });
+  el('safeGo').addEventListener('click', () => { showStep('choose'); });
+  el('safeBack').addEventListener('click', () => { showStep('welcome'); });
   el('chooseBack').addEventListener('click', () => showStep('welcome'));
   el('whoBack').addEventListener('click', () => { el('seatWarn').hidden = true; el('startRow').hidden = false; selectPlayer(null); showStep('choose'); });
   el('againBtn').addEventListener('click', () => { stopDemo(); chooseSeason(season, true); });
