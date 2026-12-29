@@ -205,7 +205,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
 .bigchoice small { font-size: 15px; font-weight: 400; color: #8c8178; }
 .bigchoice:hover { border-color: #5f7d78; }
 .bigchoice:disabled { opacity: .45; cursor: default; }
-#stepWelcome[hidden], #stepChoose[hidden], #stepPick[hidden], #stepWho[hidden] { display: none; }
+#stepSafe[hidden], #stepWelcome[hidden], #stepChoose[hidden], #stepPick[hidden], #stepWho[hidden] { display: none; }
 #stepWelcome { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; height: 100%; }
 .wtop, .wbottom { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .wbottom { gap: 14px; margin-bottom: 9%; }
@@ -309,7 +309,15 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
 .bigchoice { font-size: 28px; padding: 30px 12px; gap: 8px; border-radius: 20px; }
 .bigchoice b { font-size: 56px; }
 .bigchoice small { font-size: 17px; }
-#stepChoose, #stepPick, #stepWho { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+#startPanel.safe .sheet > h3 { display: none; }
+.safe-h { font-size: 36px; }
+.safe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.safe-item { background: #f3eee4; border-radius: 20px; padding: 16px 14px 18px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; }
+.safe-item p { margin: 0; font-size: 25px; line-height: 1.5; font-weight: 500; text-wrap: balance; }
+.safe-item p b { color: #a8492f; font-weight: 700; }
+#safePic { width: 250px; height: 190px; max-width: 100%; }
+.safe-stop { width: 138px; height: 138px; margin: auto; border-radius: 50%; background: #b5523a; color: #fff; border: 7px solid #fff; box-shadow: 0 0 0 4px #b5523a; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 78px; line-height: 1; }
+#stepSafe, #stepChoose, #stepPick, #stepWho { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .who { flex-direction: column; gap: 14px; width: 100%; }
 .camwrap { width: 190px; height: 190px; }
 .who-fields { align-items: center; width: min(380px, 100%); flex: none; }
@@ -333,7 +341,23 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
 #resultPanel #resultName { font-family: var(--font-display); font-size: clamp(34px, 3vw, 50px); text-align: center; font-weight: 700; margin: 0; }
 #resultPanel #resultRank { font-size: clamp(26px, 2.3vw, 40px); font-weight: 700; color: #5d4c40; margin: 0; }
 #resultPanel .sheet.res { width: min(860px, 72%); gap: 20px; background: #fffdf7; border: 5px solid #fff; box-shadow: 0 0 0 2px #dccfb2, 0 18px 44px rgba(70,90,50,.28); padding-top: 22px; }
-#startPanel:not(.welcome) .sheet, #seasonPanel .sheet { background: #fffdf7; border: 5px solid #fff; box-shadow: 0 0 0 2px #dccfb2, 0 18px 44px rgba(70,90,50,.24); }
+/* 提醒、選長輩、拍照、選季節、選聲音：外框都一樣大，換頁時不會忽大忽小；視窗小就整張等比例縮小 */
+#startPanel:not(.welcome) .sheet, #seasonPanel .sheet, #voicePanel .sheet { width: 820px; height: 580px; max-width: none; flex: none; padding: 26px 34px; justify-content: center; zoom: var(--frame-z, 1); }
+#stepWho .who { flex-direction: row; justify-content: center; gap: 36px; }
+#stepWho .who-fields { width: 360px; }
+#stepWho:has(#seatWarn:not([hidden])) .seatcheck { display: none; }
+#stepPick .pgrid { max-height: 310px; }
+#voicePanel { z-index: 8; background: rgba(243, 238, 228, .6); }
+.vsec { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.vsec > p { margin: 0; font-size: 19px; color: #6d625a; }
+.vgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-height: 206px; overflow: auto; padding: 4px; }
+.vgrid.tone { grid-template-columns: repeat(3, 1fr); }
+.vopt { font: inherit; font-size: 21px; font-weight: 700; padding: 10px 6px; border-radius: 14px; border: 2px solid #cfc6b8; background: #fff; color: #4f4640; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.vopt small { font-size: 14px; font-weight: 400; color: #7d7269; }
+.vopt:hover { background: #eef5f0; border-color: #5f7d78; }
+.vopt[aria-pressed="true"] { background: #5f7d78; border-color: #5f7d78; color: #fff; }
+.vopt[aria-pressed="true"] small { color: #eef5f0; }
+#startPanel:not(.welcome) .sheet, #seasonPanel .sheet, #voicePanel .sheet { background: #fffdf7; border: 5px solid #fff; box-shadow: 0 0 0 2px #dccfb2, 0 18px 44px rgba(70,90,50,.24); }
 .res-season { align-self: center; padding: 6px 26px; border-radius: 999px; background: var(--sc, #8aa07a); color: #fffdf4; font-family: var(--font-display); font-weight: 700; font-size: clamp(24px, 2vw, 34px); letter-spacing: .08em; }
 .res-badge { align-self: center; position: relative; margin: 6px 0 14px; padding: 14px 44px; white-space: nowrap; font-size: clamp(32px, 2.9vw, 50px); font-weight: 800; color: #6a4410; background: linear-gradient(#f8d66a, #eab43e); border-radius: 12px; box-shadow: 0 4px 0 #c88f22, 0 8px 18px rgba(200,140,30,.3); animation: wpop .7s .3s cubic-bezier(.2,.8,.3,1.4) both; }
 .res-badge[hidden], #resultRank[hidden] { display: none; }
@@ -401,6 +425,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
               <button class="icobtn" id="vOff" aria-pressed="false" data-tip="語音關" aria-label="語音關"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
               <button class="icobtn" id="vZh" aria-pressed="true" data-tip="中文語音" aria-label="中文語音"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><i class="lang">中</i></button>
               <button class="icobtn" id="vTw" aria-pressed="false" data-tip="台語語音" aria-label="台語語音"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><i class="lang">台</i></button>
+              <button class="icobtn" id="vPick" data-tip="換聲音" aria-label="換聲音"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6"/><path d="M17 6.5a4 4 0 0 1 0 5M19.8 4a8 8 0 0 1 0 10"/></svg></button>
             </div>
           </div>
           <span class="vnote" id="voiceNote" hidden></span>
@@ -425,6 +450,14 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
               <div class="wbottom">
               <button class="bigbtn main welcome-go" id="welcomeGo">開始玩</button>
               </div>
+            </div>
+            <div id="stepSafe" hidden>
+              <h3 class="safe-h">開始之前，請先看這裡</h3>
+              <div class="safe-list">
+                <div class="safe-item"><canvas id="safePic" role="img" aria-label="坐在有靠背和扶手的椅子上"></canvas><p>請坐在<b>有靠背、有扶手</b>的椅子上玩</p></div>
+                <div class="safe-item"><span class="safe-stop" aria-hidden="true">停</span><p>玩的時候如果有<b>任何不舒服</b>，<br>請<b>馬上停下來</b></p></div>
+              </div>
+              <div class="row"><button class="bigbtn main" id="safeGo">我知道了</button><button class="bigbtn" id="safeBack">← 返回</button></div>
             </div>
             <div id="stepChoose" hidden>
               <p class="lead">是新來的長輩，還是玩過的？</p>
@@ -469,6 +502,14 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
               <button class="bigbtn" id="whoBack">← 返回</button>
             </div>
             </div>
+          </div>
+        </div>
+        <div class="panel" id="voicePanel" hidden role="dialog" aria-label="選聲音">
+          <div class="sheet">
+            <h3>選一個聲音</h3>
+            <div class="vsec"><p>誰來說話？點一下就會說給您聽</p><div class="vgrid" id="vList"></div></div>
+            <div class="vsec"><p>說話的語氣</p><div class="vgrid tone" id="vTone"></div></div>
+            <div class="row"><button class="bigbtn main" id="vDone">好了</button></div>
           </div>
         </div>
         <div class="panel" id="seasonPanel" hidden>
@@ -1424,129 +1465,154 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     c.save(); mouth(); c.clip(); c.fillStyle = '#ef9a8e'; c.beginPath(); c.ellipse(mx, my + r * 0.27, r * 0.12, r * 0.08, 0, 0, Math.PI * 2); c.fill(); c.restore();
     mouth(); eStroke(c, lw * 0.8);
   }
-  function chibiChair(c, u, lw, side, layer) {   // layer：'back' 先畫椅背和腳，'arm' 最後畫前面的扶手
+  function chibiChair(c, u, lw, side, layer) {   // layer：'back' 椅背、椅腳、坐墊（人坐上去之前畫），'arm' 靠近我們這一側的扶手（人坐好之後畫）
     const CH = '#c0905e', CHS = '#a0744a', CHD = '#87603c', CU = '#a9cf86', CUD = '#8fb86c';
-    const grain = (x, y, w, h) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.strokeStyle = 'rgba(110,70,40,.28)'; c.lineWidth = Math.max(1, lw * 0.4); for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x, y + h * (0.3 + k * 0.2)); c.bezierCurveTo(x + w * 0.3, y + h * (0.2 + k * 0.2), x + w * 0.6, y + h * (0.45 + k * 0.2), x + w, y + h * (0.3 + k * 0.2)); c.stroke(); } c.restore(); };
+    const box = (x, y, w, h, r, col, l = lw) => { c.beginPath(); c.roundRect(x * u, y * u, w * u, h * u, r * u); eFill(c, col, l); };
+    const grain = (x, y, w, h) => { x *= u; y *= u; w *= u; h *= u; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.strokeStyle = 'rgba(110,70,40,.28)'; c.lineWidth = Math.max(1, lw * 0.4); for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x, y + h * (0.3 + k * 0.2)); c.bezierCurveTo(x + w * 0.3, y + h * (0.2 + k * 0.2), x + w * 0.6, y + h * (0.45 + k * 0.2), x + w, y + h * (0.3 + k * 0.2)); c.stroke(); } c.restore(); };
     const cushion = (x, y, w, h) => {
-      c.beginPath(); c.roundRect(x, y, w, h, h * 0.5); eFill(c, CU, lw);
-      c.beginPath(); c.roundRect(x + h * 0.15, y + h * 0.15, w - h * 0.3, h * 0.7, h * 0.35); c.strokeStyle = CUD; c.lineWidth = lw * 0.6; c.setLineDash([lw * 1.2, lw * 1.2]); c.stroke(); c.setLineDash([]);   // 車縫線
-      disc(c, x + w / 2, y + h / 2, h * 0.12, CUD);
+      box(x, y, w, h, h * 0.5, CU);
+      c.beginPath(); c.roundRect((x + h * 0.2) * u, (y + h * 0.2) * u, (w - h * 0.4) * u, h * 0.6 * u, h * 0.3 * u); c.strokeStyle = CUD; c.lineWidth = lw * 0.6; c.setLineDash([lw * 1.2, lw * 1.2]); c.stroke(); c.setLineDash([]);   // 車縫線
     };
     if (side) {
       if (layer === 'back') {
-        c.beginPath(); c.roundRect(-0.88 * u, -1.55 * u, 0.18 * u, 1.75 * u, 0.07 * u); eFill(c, CHS, lw); grain(-0.88 * u, -1.55 * u, 0.18 * u, 1.75 * u);
-        c.beginPath(); c.roundRect(-0.94 * u, -1.62 * u, 0.3 * u, 0.12 * u, 0.06 * u); eFill(c, CH, lw);
-        for (const lx of [-0.8, 0.66]) { c.beginPath(); c.moveTo(lx * u, 0.2 * u); c.lineTo((lx + 0.1) * u, 0.2 * u); c.lineTo((lx + 0.09 + (lx > 0 ? 0.04 : -0.02)) * u, 1.26 * u); c.lineTo((lx + 0.01 + (lx > 0 ? 0.04 : -0.02)) * u, 1.26 * u); c.closePath(); eFill(c, CHS, lw); }
-        c.beginPath(); c.moveTo(-0.76 * u, 0.85 * u); c.lineTo(0.7 * u, 0.85 * u); eStroke(c, lw); eLine(c, [[-0.76 * u, 0.85 * u], [0.7 * u, 0.85 * u]], 0.05 * u, CHD);   // 橫撐
-        c.beginPath(); c.roundRect(-0.85 * u, 0.06 * u, 1.65 * u, 0.17 * u, 0.06 * u); eFill(c, CH, lw); grain(-0.85 * u, 0.06 * u, 1.65 * u, 0.17 * u);
-        cushion(-0.7 * u, -0.1 * u, 1.4 * u, 0.2 * u);
+        box(-0.78, 0.4, 0.11, 0.86, 0.03, CHS); box(0.38, 0.4, 0.11, 0.86, 0.03, CHS);   // 椅腳
+        box(-0.68, 0.84, 1.07, 0.07, 0.03, CHD, lw * 0.8);   // 橫撐
+        box(-0.82, -0.84, 0.16, 1.16, 0.06, CHS); box(-0.88, -0.92, 0.28, 0.13, 0.06, CH);   // 椅背（高度到肩膀，頭往後靠也碰不到）
+        box(-0.84, 0.27, 1.38, 0.16, 0.06, CH); grain(-0.84, 0.27, 1.38, 0.16);
+        cushion(-0.64, 0.07, 1.16, 0.22);
       } else {
-        c.beginPath(); c.roundRect(0.55 * u, -0.5 * u, 0.1 * u, 0.6 * u, 0.04 * u); eFill(c, CHS, lw);   // 扶手前柱
-        c.beginPath(); c.roundRect(-0.85 * u, -0.6 * u, 1.62 * u, 0.13 * u, 0.065 * u); eFill(c, CH, lw); grain(-0.85 * u, -0.6 * u, 1.62 * u, 0.13 * u);   // 扶手
+        box(0.36, -0.3, 0.1, 0.58, 0.03, CHS);   // 扶手前柱
+        box(-0.8, -0.4, 1.34, 0.13, 0.065, CH); grain(-0.74, -0.4, 1.2, 0.13);   // 扶手
       }
     } else {
       if (layer === 'back') {
-        for (const lx of [-0.82, 0.72]) { c.beginPath(); c.roundRect(lx * u, 0.2 * u, 0.1 * u, 1.06 * u, 0.04 * u); eFill(c, CHS, lw); }
-        c.beginPath(); c.roundRect(-0.8 * u, 0.82 * u, 1.6 * u, 0.06 * u, 0.03 * u); eFill(c, CHD, lw * 0.8);
-        for (const lx of [-0.74, 0.62]) { c.beginPath(); c.roundRect(lx * u, -1.45 * u, 0.12 * u, 1.5 * u, 0.05 * u); eFill(c, CHS, lw); }   // 椅背兩根柱子
-        for (const lx of [-0.32, -0.06, 0.2]) { c.beginPath(); c.roundRect(lx * u, -1.3 * u, 0.12 * u, 1.3 * u, 0.05 * u); eFill(c, CH, lw * 0.8); grain(lx * u, -1.3 * u, 0.12 * u, 1.3 * u); }   // 直條
-        c.beginPath(); c.moveTo(-0.86 * u, -1.38 * u); c.quadraticCurveTo(0, -1.62 * u, 0.86 * u, -1.38 * u); c.lineTo(0.86 * u, -1.22 * u); c.quadraticCurveTo(0, -1.44 * u, -0.86 * u, -1.22 * u); c.closePath(); eFill(c, CH, lw); grain(-0.86 * u, -1.6 * u, 1.72 * u, 0.4 * u);   // 圓弧頂
-        c.beginPath(); c.roundRect(-0.92 * u, 0.04 * u, 1.84 * u, 0.18 * u, 0.06 * u); eFill(c, CH, lw); grain(-0.92 * u, 0.04 * u, 1.84 * u, 0.18 * u);
-        cushion(-0.76 * u, -0.12 * u, 1.52 * u, 0.2 * u);
+        for (const lx of [-0.86, 0.76]) box(lx, 0.36, 0.1, 0.9, 0.03, CHS);
+        box(-0.76, 0.84, 1.52, 0.07, 0.03, CHD, lw * 0.8);
+        for (const lx of [-0.76, 0.64]) box(lx, -1.1, 0.12, 1.4, 0.04, CHS);
+        for (const lx of [-0.34, -0.06, 0.22]) { box(lx, -1.05, 0.12, 1.3, 0.04, CH, lw * 0.8); }
+        c.beginPath(); c.moveTo(-0.88 * u, -1.1 * u); c.quadraticCurveTo(0, -1.32 * u, 0.88 * u, -1.1 * u); c.lineTo(0.88 * u, -0.94 * u); c.quadraticCurveTo(0, -1.15 * u, -0.88 * u, -0.94 * u); c.closePath(); eFill(c, CH, lw);   // 圓弧頂
+        box(-0.98, 0.27, 1.96, 0.17, 0.06, CH); grain(-0.98, 0.27, 1.96, 0.17);
+        cushion(-0.8, 0.08, 1.6, 0.21);
       } else {
-        for (const sd of [-1, 1]) {
-          c.beginPath(); c.roundRect(sd * 0.86 * u - 0.05 * u, -0.52 * u, 0.1 * u, 0.6 * u, 0.04 * u); eFill(c, CHS, lw);
-          c.beginPath(); c.roundRect(sd * 0.86 * u - 0.13 * u, -0.62 * u, 0.26 * u, 0.13 * u, 0.065 * u); eFill(c, CH, lw);   // 扶手頭
-        }
+        for (const sd of [-1, 1]) { box(sd * 0.92 - 0.05, -0.32, 0.1, 0.62, 0.03, CHS); box(sd * 0.92 - 0.12, -0.42, 0.24, 0.13, 0.065, CH); }
       }
     }
   }
-  function chibiBodyPath(c, u, side) { c.beginPath();
-      if (side) { c.moveTo(-0.26 * u, 0.02 * u); c.bezierCurveTo(-0.34 * u, -0.45 * u, -0.28 * u, -0.95 * u, 0.02 * u, -0.98 * u); c.bezierCurveTo(0.3 * u, -0.98 * u, 0.42 * u, -0.5 * u, 0.36 * u, 0.02 * u); c.closePath(); }
-      else { c.moveTo(-0.5 * u, 0.06 * u); c.bezierCurveTo(-0.56 * u, -0.5 * u, -0.5 * u, -0.92 * u, -0.25 * u, -0.98 * u); c.lineTo(0.25 * u, -0.98 * u); c.bezierCurveTo(0.5 * u, -0.92 * u, 0.56 * u, -0.5 * u, 0.5 * u, 0.06 * u); c.quadraticCurveTo(0, 0.12 * u, -0.5 * u, 0.06 * u); c.closePath(); } }
-  function chibiTorso(c, u, st, lw, side) {
-    const body = () => chibiBodyPath(c, u, side);
+  // 會彎的身體：脊椎從骨盆到脖子分段彎曲，衣服、肩膀、脖子都跟著脊椎走，坐墊上的屁股不會被一起轉走
+  function spine(ox, oy, u, bendA, k0 = 0.15, k1 = 1.3) {
+    const N = 24, TH = 0.98, a0 = bendA * k0, a1 = bendA * k1, P = [[ox, oy, a0]];
+    const ang = s => a0 + (a1 - a0) * s * s * (3 - 2 * s);
+    for (let i = 1; i <= N; i++) { const a = ang((i - 0.5) / N), p = P[i - 1], d = TH * u / N; P.push([p[0] + Math.sin(a) * d, p[1] - Math.cos(a) * d, ang(i / N)]); }
+    const base = y => {   // y：離骨盆的高度（往上是負的）
+      const s = -y / TH;
+      if (s <= 0) return [ox - Math.sin(a0) * y * u, oy + Math.cos(a0) * y * u, a0];
+      if (s >= 1) { const p = P[N], d = (s - 1) * TH * u; return [p[0] + Math.sin(a1) * d, p[1] - Math.cos(a1) * d, a1]; }
+      const f = s * N, i = Math.floor(f), k = f - i, p = P[i], q = P[Math.min(N, i + 1)];
+      return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+    };
+    const M = (x, y) => { const b = base(y); return [b[0] + Math.cos(b[2]) * x * u, b[1] + Math.sin(b[2]) * x * u]; };
+    M.at = (c, y, fn) => { const b = base(y); c.save(); c.translate(b[0], b[1]); c.rotate(b[2]); c.translate(0, -y * u); fn(); c.restore(); };   // 在某個高度，跟著脊椎的角度畫小東西
+    M.rigid = y0 => { const b = base(y0), co = Math.cos(b[2]), si = Math.sin(b[2]); const f = (x, y) => [b[0] + co * x * u - si * (y - y0) * u, b[1] + si * x * u + co * (y - y0) * u]; f.a = b[2]; return f; };
+    return M;
+  }
+  const bez = (a, b, d, e, n = 14) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, q = 1 - t; o.push([0, 1].map(k => q * q * q * a[k] + 3 * q * q * t * b[k] + 3 * q * t * t * d[k] + t * t * t * e[k])); } return o; };
+  const BODY_SIDE = [...bez([-0.3, 0.06], [-0.36, -0.42], [-0.3, -0.95], [0.02, -0.98]), ...bez([0.02, -0.98], [0.3, -0.98], [0.42, -0.5], [0.35, 0.04]), ...bez([0.35, 0.04], [0.15, 0.1], [-0.1, 0.11], [-0.3, 0.06])];
+  const BODY_FRONT = [...bez([-0.5, 0.06], [-0.56, -0.5], [-0.5, -0.92], [-0.25, -0.98]), ...bez([0.25, -0.98], [0.5, -0.92], [0.56, -0.5], [0.5, 0.06]), ...bez([0.5, 0.06], [0.2, 0.11], [-0.2, 0.11], [-0.5, 0.06])];
+  function chibiBodyPath(c, M, side) { c.beginPath(); (side ? BODY_SIDE : BODY_FRONT).forEach(([x, y], i) => { const p = M(x, y); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.closePath(); }
+  function chibiTorso(c, u, st, lw, side, M) {
+    const body = () => chibiBodyPath(c, M, side);
+    const poly = pts => { c.beginPath(); pts.forEach(([x, y], i) => { const p = M(x, y); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); };
     body(); eFill(c, st.shirt, lw);
     c.save(); body(); c.clip();
-    c.fillStyle = 'rgba(120,70,50,.08)'; c.fillRect(side ? -0.4 * u : 0.2 * u, -1 * u, 0.4 * u, 1.1 * u);   // 一邊暗一點
-    if (st.knit) { c.strokeStyle = dkc(st.shirt, 0.86); c.lineWidth = lw * 0.6; for (const kx of side ? [0.05] : [-0.24, 0.24]) { for (let k = 0; k < 7; k++) { const y0 = (-0.85 + k * 0.11) * u; c.beginPath(); c.moveTo(kx * u - 0.06 * u, y0); c.quadraticCurveTo(kx * u, y0 + 0.07 * u, kx * u + 0.06 * u, y0); c.stroke(); } } }   // 麻花紋
-    c.fillStyle = dkc(st.shirt, 0.88); c.fillRect(-0.7 * u, -0.14 * u, 1.4 * u, 0.22 * u);
-    c.strokeStyle = 'rgba(139,63,51,.35)'; c.lineWidth = lw * 0.45; for (let k = -8; k <= 8; k++) { c.beginPath(); c.moveTo(k * 0.065 * u, -0.12 * u); c.lineTo(k * 0.065 * u, 0.04 * u); c.stroke(); }
-    c.beginPath(); c.moveTo(-0.7 * u, -0.14 * u); c.lineTo(0.7 * u, -0.14 * u); eStroke(c, lw * 0.5);
-    if (st.pattern) { c.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < 12; k++) { c.beginPath(); c.arc(((k * 37) % 90 - 45) / 100 * u, (-0.86 + (k * 0.06)) * u, 0.028 * u, 0, Math.PI * 2); c.fill(); } }
+    const ys = [0.12, -0.1, -0.3, -0.5, -0.7, -0.9, -1.05], xa = side ? -0.5 : 0.2, xb = side ? 0 : 0.7;
+    poly([...ys.map(y => [xa, y]), ...ys.slice().reverse().map(y => [xb, y])]); c.fillStyle = 'rgba(120,70,50,.08)'; c.fill();   // 一邊暗一點
+    if (st.knit) for (const kx of side ? [0.05] : [-0.24, 0.24]) for (let k = 0; k < 7; k++) { const y0 = -0.85 + k * 0.11; M.at(c, y0, () => { c.beginPath(); c.moveTo((kx - 0.06) * u, y0 * u); c.quadraticCurveTo(kx * u, (y0 + 0.07) * u, (kx + 0.06) * u, y0 * u); c.strokeStyle = dkc(st.shirt, 0.86); c.lineWidth = lw * 0.6; c.stroke(); }); }   // 麻花紋
+    poly([[-0.7, -0.13], [0.7, -0.13], [0.7, 0.14], [-0.7, 0.14]]); c.fillStyle = dkc(st.shirt, 0.88); c.fill();   // 下擺羅紋
+    for (let k = -8; k <= 8; k++) { poly([[k * 0.065, -0.11], [k * 0.065, 0.05]]); c.strokeStyle = 'rgba(139,63,51,.35)'; c.lineWidth = lw * 0.45; c.stroke(); }
+    poly([[-0.7, -0.13], [0.7, -0.13]]); eStroke(c, lw * 0.5);
+    if (st.pattern) { c.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < 12; k++) { const p = M(((k * 37) % 90 - 45) / 100, -0.86 + k * 0.06); c.beginPath(); c.arc(p[0], p[1], 0.028 * u, 0, Math.PI * 2); c.fill(); } }
     c.restore();
     if (!side) {
-      for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 0.3 * u, -0.96 * u); c.quadraticCurveTo(sd * 0.42 * u, -0.82 * u, sd * 0.47 * u, -0.6 * u); c.strokeStyle = 'rgba(139,63,51,.35)'; c.lineWidth = lw * 0.5; c.stroke(); }   // 肩線
-      if (st.collar === 'shirt') { c.beginPath(); c.moveTo(-0.14 * u, -0.98 * u); c.lineTo(0, -0.78 * u); c.lineTo(0.14 * u, -0.98 * u); c.closePath(); c.fillStyle = '#fbf8f0'; c.fill(); for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, -0.86 * u); c.lineTo(sd * 0.26 * u, -0.99 * u); c.lineTo(sd * 0.2 * u, -0.76 * u); c.closePath(); eFill(c, '#fbf8f0', lw * 0.8); } c.beginPath(); c.moveTo(-0.14 * u, -0.98 * u); c.lineTo(0, -0.78 * u); c.lineTo(0.14 * u, -0.98 * u); eStroke(c, lw * 0.6); disc(c, 0, -0.72 * u, 0.025 * u, EL); }
+      if (st.collar === 'shirt') M.at(c, -0.9, () => { c.beginPath(); c.moveTo(-0.14 * u, -0.98 * u); c.lineTo(0, -0.78 * u); c.lineTo(0.14 * u, -0.98 * u); c.closePath(); c.fillStyle = '#fbf8f0'; c.fill(); for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, -0.86 * u); c.lineTo(sd * 0.26 * u, -0.99 * u); c.lineTo(sd * 0.2 * u, -0.76 * u); c.closePath(); eFill(c, '#fbf8f0', lw * 0.8); } });
       if (st.collar === 'cardigan') {
-        c.beginPath(); c.moveTo(-0.18 * u, -0.98 * u); c.lineTo(0, -0.74 * u); c.lineTo(0.18 * u, -0.98 * u); c.closePath(); eFill(c, '#fbf3e2', lw * 0.7);
-        c.beginPath(); c.moveTo(0, -0.74 * u); c.lineTo(0, -0.14 * u); eStroke(c, lw * 0.7);
-        for (const y of [-0.6, -0.42, -0.24]) { c.beginPath(); c.arc(0.07 * u, y * u, 0.04 * u, 0, Math.PI * 2); eFill(c, '#fbf3e2', lw * 0.5); }
-        for (const sd of [-1, 1]) { c.beginPath(); c.roundRect(sd * 0.3 * u - 0.1 * u, -0.48 * u, 0.2 * u, 0.18 * u, 0.04 * u); eFill(c, dkc(st.shirt, 0.92), lw * 0.6); }   // 口袋
+        poly([-0.74, -0.6, -0.45, -0.3, -0.13].map(y => [0, y])); eStroke(c, lw * 0.7);
+        M.at(c, -0.86, () => { c.beginPath(); c.moveTo(-0.18 * u, -0.98 * u); c.lineTo(0, -0.74 * u); c.lineTo(0.18 * u, -0.98 * u); c.closePath(); eFill(c, '#fbf3e2', lw * 0.7); });
+        for (const y of [-0.6, -0.42, -0.24]) { const p = M(0.07, y); c.beginPath(); c.arc(p[0], p[1], 0.04 * u, 0, Math.PI * 2); eFill(c, '#fbf3e2', lw * 0.5); }
+        for (const sd of [-1, 1]) M.at(c, -0.3, () => { c.beginPath(); c.roundRect((sd * 0.3 - 0.1) * u, -0.38 * u, 0.2 * u, 0.17 * u, 0.04 * u); eFill(c, dkc(st.shirt, 0.92), lw * 0.6); });   // 口袋
       }
-      if (st.collar === 'round') { c.beginPath(); c.ellipse(0, -0.96 * u, 0.22 * u, 0.09 * u, 0, 0, Math.PI); eFill(c, dkc(st.shirt, 0.88), lw * 0.7); c.strokeStyle = 'rgba(139,63,51,.35)'; c.lineWidth = lw * 0.4; for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(k * 0.05 * u, -0.95 * u); c.lineTo(k * 0.05 * u, -0.88 * u); c.stroke(); } }
-    } else { c.beginPath(); c.ellipse(0.08 * u, -0.96 * u, 0.13 * u, 0.06 * u, 0, 0, Math.PI); eFill(c, st.collar === 'round' ? dkc(st.shirt, 0.88) : '#fbf8f0', lw * 0.7); }
+      if (st.collar === 'round') M.at(c, -0.95, () => { c.beginPath(); c.ellipse(0, -0.96 * u, 0.22 * u, 0.09 * u, 0, 0, Math.PI); eFill(c, dkc(st.shirt, 0.88), lw * 0.7); });
+    } else M.at(c, -0.95, () => { c.beginPath(); c.ellipse(0.08 * u, -0.95 * u, 0.15 * u, 0.08 * u, 0.1, 0, Math.PI); eFill(c, st.collar === 'round' ? dkc(st.shirt, 0.88) : '#fbf8f0', lw * 0.7); });
   }
-  function chibiShoe(c, x, y, w, h, st, lw, dir) {
-    c.beginPath(); c.ellipse(x, y, w, h, 0, 0, Math.PI * 2); eFill(c, st.shoe, lw);
-    c.beginPath(); c.ellipse(x, y + h * 0.55, w * 1.02, h * 0.35, 0, 0, Math.PI); c.fillStyle = '#efe6d6'; c.fill(); c.beginPath(); c.moveTo(x - w, y + h * 0.5); c.lineTo(x + w, y + h * 0.5); eStroke(c, lw * 0.6);   // 鞋底
-    disc(c, x + dir * w * 0.25, y - h * 0.25, h * 0.14, 'rgba(255,255,255,.5)');
+  function chibiShoe(c, x, y, w, h, st, lw, dir) {   // 鞋子：平平踩在地上，鞋底畫在鞋子裡面，不會跑出來
+    const shape = () => { c.beginPath(); c.moveTo(x - w, y + h); c.lineTo(x - w, y); c.bezierCurveTo(x - w, y - h * 1.1, x + w, y - h * 1.3, x + w, y + h * 0.4); c.lineTo(x + w, y + h); c.closePath(); };
+    shape(); c.fillStyle = st.shoe; c.fill();
+    c.save(); shape(); c.clip(); c.fillStyle = '#efe6d6'; c.fillRect(x - w, y + h * 0.5, w * 2, h); c.beginPath(); c.moveTo(x - w, y + h * 0.5); c.lineTo(x + w, y + h * 0.5); eStroke(c, lw * 0.5); c.restore();
+    shape(); eStroke(c, lw);
+    disc(c, x + dir * w * 0.3, y - h * 0.2, h * 0.14, 'rgba(255,255,255,.5)');
   }
-  function chibiLeg(c, pts, st, lw, u) {   // 褲子：膝蓋轉折、褲管、褲線
-    const w = 0.3 * u; eSleeveRaw(c, pts, w, st.pants, lw);
-    if (pts.length > 2) { const [kx, ky] = pts[1]; c.beginPath(); c.arc(kx, ky, w * 0.3, 2.6, 4.2); c.strokeStyle = dkc(st.pants, 0.8); c.lineWidth = lw * 0.6; c.stroke(); }
-    const [ax, ay] = pts[pts.length - 2], [bx, by] = pts[pts.length - 1];
-    c.beginPath(); c.moveTo(bx - w * 0.5, by - w * 0.15); c.lineTo(bx + w * 0.5, by - w * 0.15); c.strokeStyle = dkc(st.pants, 0.8); c.lineWidth = lw * 0.6; c.stroke();   // 褲管反折
+  function chibiLeg(c, pts, st, lw, u, col) {   // 褲子：膝蓋是圓的，褲管有反折
+    const w = 0.3 * u; eSleeveRaw(c, pts, w, col || st.pants, lw);
+    const [bx, by] = pts[pts.length - 1];
+    c.beginPath(); c.moveTo(bx - w * 0.5, by - w * 0.15); c.lineTo(bx + w * 0.5, by - w * 0.15); c.strokeStyle = dkc(st.pants, 0.8); c.lineWidth = lw * 0.6; c.stroke();
   }
   function eSleeveRaw(c, pts, w, col, lw) { const line = () => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); }; c.lineCap = 'round'; c.lineJoin = 'round'; line(); c.strokeStyle = EL; c.lineWidth = w + lw * 2; c.stroke(); line(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
+  // 兩段關節（大腿＋小腿、上臂＋前臂）：兩端固定，中間的膝蓋或手肘自己算出來；up 決定往哪一邊彎
+  function ik2(h, a, L1, L2, up) {
+    const dx = a[0] - h[0], dy = a[1] - h[1], d0 = Math.hypot(dx, dy) || 1, d = Math.max(Math.abs(L1 - L2) + 0.5, Math.min(d0, (L1 + L2) * 0.995)), an = Math.atan2(dy, dx), b = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+    return [[h[0] + L1 * Math.cos(an + up * b), h[1] + L1 * Math.sin(an + up * b)], [h[0] + dx / d0 * d, h[1] + dy / d0 * d]];
+  }
   function chibi(c, u, o, t, st) {
-    const lw = Math.max(1.8, u * 0.05), side = o.view === 'side', aw = 0.22 * u, jn = () => chibiBodyPath(c, u, side);
+    const lw = Math.max(1.8, u * 0.05), side = o.view === 'side', aw = 0.22 * u, S = p => [p[0] * u, p[1] * u];
+    const L = side ? (o.lean || 0) : 0, T = side ? 0 : (o.tilt || 0), HL = o.head === undefined ? (side ? L : T) : o.head;   // HL：頭比身體慢一點點跟上
+    const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    const breath = Math.sin(t * 1.7) * 0.006;
+    const head = (M, x, y, a, hx, hy, r) => { const n = M(x, y); c.save(); c.translate(n[0], n[1] + breath * u); c.rotate(a); chibiFace(c, hx * u, hy * u, r * u, st, side, lw, t); c.restore(); };
     chibiChair(c, u, lw, side, 'back');
-    // 全身一起動：上半身彎的時候，屁股會往反方向挪一點、骨盆跟著轉、頭會稍微轉回來看前面；腳掌踩在地上不動，膝蓋自己調整
-    const L = side ? (o.lean || 0) : 0, T = side ? 0 : (o.tilt || 0);
-    const hx = side ? -L * 0.14 * u : T * 0.3 * u, hy0 = side ? -0.06 * u - Math.abs(L) * 0.03 * u : -0.02 * u, pr = side ? L * 0.35 : T * 0.25;
-    const hip = () => { c.beginPath(); if (side) c.ellipse(hx + 0.04 * u, hy0, 0.36 * u, 0.2 * u, pr, 0, Math.PI * 2); else { c.save(); c.translate(hx, -0.04 * u); c.rotate(pr); c.roundRect(-0.48 * u, -0.18 * u, 0.96 * u, 0.36 * u, 0.16 * u); c.restore(); } };
-    const ik = (h, a, L1, L2, up) => { const dx = a[0] - h[0], dy = a[1] - h[1], d = Math.min(Math.hypot(dx, dy), L1 + L2 - 0.5), an = Math.atan2(dy, dx), b = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))); return [h[0] + L1 * Math.cos(an + up * b), h[1] + L1 * Math.sin(an + up * b)]; };
-    const headTurn = (nx, ny, a) => { c.translate(nx, ny); c.rotate(a); c.translate(-nx, -ny); };
     if (side) {
-      hip(); eFill(c, st.pants, lw);
-      const H0 = [hx, hy0], AN = [0.72 * u, 1.0 * u];
-      chibiLeg(c, [H0, ik(H0, AN, 0.7 * u, 1.04 * u, -1), AN], st, lw, u);
-      c.save(); hip(); c.clip(); c.fillStyle = st.pants; c.fillRect(hx - 0.4 * u, -0.3 * u, 0.5 * u, 0.5 * u); c.restore();
-      chibiShoe(c, 0.84 * u, 1.12 * u, 0.25 * u, 0.12 * u, st, lw, 1);
+      const H0 = S([-0.04 - L * 0.05, -0.08]), M = spine(H0[0], H0[1] - 0.03 * u, u, L, 0.4, 1.55), jn = () => chibiBodyPath(c, M, true);
+      // 屁股和大腿是同一塊，中間沒有接縫
+      const AN = S([0.88, 1.0]), kn = ik2(H0, AN, 0.9 * u, 1.05 * u, -1)[0], butt = () => {   // 臀部：後緣接著衣服下擺往下收圓，不會比衣服凸出去
+        const a = M(-0.27, -0.04), b = M(0.28, -0.04), y = H0[1] + 0.15 * u;
+        c.beginPath(); c.moveTo(a[0], a[1]); c.bezierCurveTo(a[0] - 0.02 * u, H0[1] + 0.09 * u, H0[0] - 0.24 * u, y, H0[0] - 0.1 * u, y); c.lineTo(H0[0] + 0.1 * u, y); c.lineTo(b[0], b[1]); c.closePath(); };
+      butt(); eFill(c, st.pants, lw); chibiLeg(c, [H0, kn, AN], st, lw, u); butt(); c.fillStyle = st.pants; c.fill();
+      chibiShoe(c, 1.0 * u, 1.13 * u, 0.26 * u, 0.13 * u, st, lw, 1);
+      chibiTorso(c, u, st, lw, true, M);
       chibiChair(c, u, lw, true, 'arm');
-      c.save(); c.translate(hx, hy0 - 0.02 * u); c.rotate(L);
-      const sh = [0.04 * u, -0.82 * u];
-      chibiTorso(c, u, st, lw, true);
-      if (o.prop === 'seedling') { const hand = [0.72 * u, -0.25 * u]; eSleeve(c, [sh, [0.36 * u, -0.5 * u], hand], aw, st, lw, u, { joint: jn }); seedling(c, hand[0] + 0.12 * u, hand[1] + 0.08 * u, u); }
-      else if (o.prop === 'sickle') { const hand = [0.66 * u, -0.62 * u];
-        c.beginPath(); c.moveTo(hand[0] + 0.04 * u, hand[1] + 0.2 * u); c.lineTo(hand[0] + 0.12 * u, hand[1] - 0.26 * u); c.lineWidth = 0.09 * u + lw * 2; c.strokeStyle = EL; c.lineCap = 'round'; c.stroke(); c.lineWidth = 0.09 * u; c.strokeStyle = '#a8805a'; c.stroke();
-        c.beginPath(); c.moveTo(hand[0] + 0.12 * u, hand[1] - 0.26 * u); c.quadraticCurveTo(hand[0] + 0.44 * u, hand[1] - 0.54 * u, hand[0] + 0.54 * u, hand[1] - 0.24 * u); c.quadraticCurveTo(hand[0] + 0.4 * u, hand[1] - 0.4 * u, hand[0] + 0.16 * u, hand[1] - 0.22 * u); c.closePath(); eFill(c, '#d6d9dc', lw * 0.8);
-        eSleeve(c, [sh, [0.34 * u, -0.48 * u], hand], aw, st, lw, u, { joint: jn }); }
-      else { eSleeve(c, [sh, [0.25 * u, -0.4 * u], [0.5 * u, -0.12 * u]], aw, st, lw, u, { joint: jn }); }
-      c.save(); headTurn(0.04 * u, -0.95 * u, -L * 0.35); chibiFace(c, 0.12 * u, -1.5 * u, 0.6 * u, st, true, lw, t); c.restore();
-      c.restore();
+      head(M, 0.04, -0.95, HL * 0.7, 0.08, -0.55, 0.6);
+      const sh = M(0.03, -0.8);
+      if (o.prop === 'seedling') {   // 手從膝蓋上方，順著往前彎的身體，伸到膝蓋前面插秧
+        const k = Math.max(0, Math.min(1.15, (o.hand === undefined ? L : o.hand) / 0.5)), [el2, hand] = ik2(sh, mix(S([0.8, -0.38]), S([1.3, 0.02]), k), 0.54 * u, 0.54 * u, 1);
+        eSleeve(c, [sh, el2, hand], aw, st, lw, u, { joint: jn }); seedling(c, hand[0] + 0.14 * u, hand[1] + 0.05 * u, u * 1.15);
+      } else if (o.prop === 'sickle') {   // 手先往前伸，身體往後靠時把鐮刀拉回胸前
+        const k = Math.max(0, Math.min(1.15, -(o.hand === undefined ? L : o.hand) / 0.32)), [el2, hand] = ik2(sh, mix(S([0.92, -0.55]), S([0.42, -0.6]), k), 0.5 * u, 0.5 * u, 1);
+        c.save(); c.translate(hand[0], hand[1]); c.rotate(0.3 - 0.35 * k);
+        c.beginPath(); c.moveTo(0.03 * u, 0.2 * u); c.lineTo(0.09 * u, -0.28 * u); c.lineWidth = 0.09 * u + lw * 2; c.strokeStyle = EL; c.lineCap = 'round'; c.stroke(); c.lineWidth = 0.09 * u; c.strokeStyle = '#a8805a'; c.stroke();
+        c.beginPath(); c.moveTo(0.08 * u, -0.27 * u); c.quadraticCurveTo(0.4 * u, -0.56 * u, 0.52 * u, -0.22 * u); c.quadraticCurveTo(0.36 * u, -0.4 * u, 0.13 * u, -0.22 * u); c.closePath(); eFill(c, '#d6d9dc', lw * 0.8); c.restore();
+        eSleeve(c, [sh, el2, hand], aw, st, lw, u, { joint: jn });
+      } else { const [el2, hand] = ik2(sh, S([0.55, -0.3]), 0.5 * u, 0.5 * u, 1); eSleeve(c, [sh, el2, hand], aw, st, lw, u, { joint: jn }); }
     } else {
-      hip(); eFill(c, st.pants, lw);
-      for (const sd of [-1, 1]) { chibiLeg(c, [[hx + sd * 0.27 * u * Math.cos(pr), -0.02 * u + sd * 0.27 * u * Math.sin(pr)], [sd * 0.28 * u + hx * 0.35, 0.5 * u], [sd * 0.3 * u, 1.0 * u]], st, lw, u); chibiShoe(c, sd * 0.31 * u, 1.12 * u, 0.22 * u, 0.12 * u, st, lw, sd); }
-      c.save(); hip(); c.clip(); c.fillStyle = st.pants; c.fillRect(hx - 0.6 * u, -0.3 * u, 1.2 * u, 0.34 * u); c.restore();
-      c.beginPath(); c.moveTo(hx, -0.05 * u); c.lineTo(hx + pr * 0.1 * u, 0.12 * u); c.strokeStyle = dkc(st.pants, 0.8); c.lineWidth = lw * 0.6; c.stroke();   // 褲襠中線
-      c.save(); c.translate(hx, -0.08 * u); c.rotate(T);
-      chibiTorso(c, u, st, lw, false);
-      if (o.prop === 'jar') {
-        c.beginPath(); c.moveTo(-0.12 * u, -0.2 * u); c.lineTo(0.75 * u, -1.75 * u); c.lineWidth = 0.08 * u + lw * 2; c.strokeStyle = EL; c.lineCap = 'round'; c.stroke(); c.lineWidth = 0.08 * u; c.strokeStyle = '#c99e72'; c.stroke();
-        c.beginPath(); c.moveTo(0.62 * u, -1.86 * u); c.quadraticCurveTo(0.82 * u, -1.3 * u, 1.18 * u, -2.0 * u); c.fillStyle = 'rgba(250,250,245,.75)'; c.fill(); eStroke(c, lw * 0.6);
-        c.save(); c.beginPath(); c.moveTo(0.62 * u, -1.86 * u); c.quadraticCurveTo(0.82 * u, -1.3 * u, 1.18 * u, -2.0 * u); c.clip(); c.strokeStyle = 'rgba(139,63,51,.3)'; c.lineWidth = lw * 0.4; for (let k = 0; k < 8; k++) { c.beginPath(); c.moveTo((0.55 + k * 0.08) * u, -2.1 * u); c.lineTo((0.75 + k * 0.08) * u, -1.3 * u); c.stroke(); } c.restore();
-        c.beginPath(); c.ellipse(0.9 * u, -1.96 * u, 0.3 * u, 0.17 * u, -0.5, 0, Math.PI * 2); c.lineWidth = 0.06 * u + lw * 2; c.strokeStyle = EL; c.stroke(); c.lineWidth = 0.06 * u; c.strokeStyle = '#c99e72'; c.stroke();
-        eSleeve(c, [[-0.42 * u, -0.82 * u], [-0.48 * u, -0.45 * u], [-0.05 * u, -0.42 * u]], aw, st, lw, u, { joint: jn });
-        eSleeve(c, [[0.42 * u, -0.82 * u], [0.5 * u, -0.55 * u], [0.2 * u, -0.8 * u]], aw, st, lw, u, { flip: true, joint: jn });
-      } else {
-        eSleeve(c, [[-0.42 * u, -0.82 * u], [-0.54 * u, -0.42 * u], [-0.32 * u, -0.1 * u]], aw, st, lw, u, { flip: true, joint: jn });
-        eSleeve(c, [[0.42 * u, -0.82 * u], [0.54 * u, -0.42 * u], [0.32 * u, -0.1 * u]], aw, st, lw, u, { joint: jn });
-      }
-      c.save(); headTurn(0, -0.98 * u, -T * 0.4); chibiFace(c, 0, -1.52 * u, 0.62 * u, st, false, lw, t); c.restore();
-      c.restore();
+      const hx = T * 0.22 * u, M = spine(hx, -0.06 * u, u, T), jn = () => chibiBodyPath(c, M, false);
+      c.beginPath(); c.roundRect(hx - 0.47 * u, -0.2 * u, 0.94 * u, 0.36 * u, 0.15 * u); eFill(c, st.pants, lw);
+      for (const sd of [-1, 1]) { const kn = [sd * 0.29 * u + hx * 0.5, 0.26 * u]; chibiLeg(c, [[hx + sd * 0.26 * u, 0], kn, [sd * 0.3 * u, 1.0 * u]], st, lw, u);
+        c.beginPath(); c.arc(kn[0], kn[1] - 0.06 * u, 0.12 * u, 0.5, 2.6); c.strokeStyle = dkc(st.pants, 0.8); c.lineWidth = lw * 0.6; c.stroke();   // 膝蓋
+        chibiShoe(c, sd * 0.32 * u, 1.13 * u, 0.22 * u, 0.13 * u, st, lw, sd); }
       chibiChair(c, u, lw, false, 'arm');
+      chibiTorso(c, u, st, lw, false, M);
+      if (o.prop === 'jar') {   // 兩手握住網子，網子伸到頭的外側，不會穿過頭
+        const F = M.rigid(-0.6), G = k => F(0.04 + 0.64 * k, -0.2 - 0.77 * k), a = F.a, lag = Math.max(-0.35, Math.min(0.35, (o.lag || 0) * 2.2));
+        const p0 = G(-0.16), p1 = G(1.62), hc = G(1.92);
+        head(M, 0, -0.96, HL * 0.55, 0, -0.56, 0.62);
+        c.save(); c.translate(hc[0], hc[1]); c.rotate(a);   // 網袋：會慢半拍跟著擺
+        const bag = () => { c.beginPath(); c.moveTo(-0.24 * u, 0.09 * u); c.bezierCurveTo((-0.2 + lag * 0.4) * u, 0.4 * u, (0.02 + lag) * u, 0.66 * u, (0.12 + lag) * u, 0.58 * u); c.bezierCurveTo((0.24 + lag) * u, 0.5 * u, 0.3 * u, 0.2 * u, 0.24 * u, -0.09 * u); c.closePath(); };
+        bag(); c.fillStyle = 'rgba(252,252,246,.8)'; c.fill(); c.save(); bag(); c.clip(); c.strokeStyle = 'rgba(139,63,51,.25)'; c.lineWidth = lw * 0.4; for (let k = -5; k < 9; k++) { c.beginPath(); c.moveTo((k * 0.09 - 0.3) * u, -0.1 * u); c.lineTo((k * 0.09 + 0.1) * u, 0.7 * u); c.moveTo((k * 0.09 + 0.1) * u, -0.1 * u); c.lineTo((k * 0.09 - 0.3) * u, 0.7 * u); c.stroke(); } c.restore(); bag(); eStroke(c, lw * 0.6);
+        c.beginPath(); c.ellipse(0, 0, 0.27 * u, 0.15 * u, -0.36, 0, Math.PI * 2); c.lineWidth = 0.06 * u + lw * 1.6; c.strokeStyle = EL; c.stroke(); c.lineWidth = 0.06 * u; c.strokeStyle = '#c99e72'; c.stroke(); c.restore();
+        c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.lineWidth = 0.08 * u + lw * 2; c.strokeStyle = EL; c.lineCap = 'round'; c.stroke(); c.lineWidth = 0.08 * u; c.strokeStyle = '#c99e72'; c.stroke();
+        eSleeve(c, [M(0.4, -0.8), F(0.64, -0.46), G(0.42)], aw, st, lw, u, { flip: true, joint: jn });
+        eSleeve(c, [M(-0.4, -0.8), F(-0.5, -0.4), G(0.02)], aw, st, lw, u, { joint: jn });
+      } else {   // 雙手一直扶在膝蓋上，身體偏的時候手肘自己彎或伸直
+        for (const sd of [-1, 1]) { const sh = M(sd * 0.4, -0.8), [el2, hand] = ik2(sh, [sd * 0.3 * u + hx * 0.4, 0.1 * u], 0.52 * u, 0.52 * u, sd > 0 ? -1 : 1); eSleeve(c, [sh, el2, hand], aw, st, lw, u, { flip: sd < 0, joint: jn }); }
+        head(M, 0, -0.96, HL * 0.55, 0, -0.56, 0.62);
+      }
     }
   }
    // 人偶描邊（畫人偶時才開）
@@ -1626,21 +1692,33 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     c.fillStyle = col; c.beginPath(); c.moveTo(x2 + Math.cos(a) * L * 0.6, y2 + Math.sin(a) * L * 0.6); c.lineTo(x2 + Math.cos(a + 2.5) * L, y2 + Math.sin(a + 2.5) * L); c.lineTo(x2 + Math.cos(a - 2.5) * L, y2 + Math.sin(a - 2.5) * L); c.closePath(); c.fill();
   }
   const easeIO = p => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-  function cycle(t) { const p = (t % 3) / 3; if (p < 0.33) return easeIO(p / 0.33); if (p < 0.53) return 1; if (p < 0.86) return 1 - easeIO((p - 0.53) / 0.33); return 0; }
+  // 動作曲線：起步和停下都是慢慢來（速度、加速度都連續），前彎或後靠到底停一下，再慢慢坐回來
+  const smoother = p => { p = Math.max(0, Math.min(1, p)); return p * p * p * (p * (p * 6 - 15) + 10); };
+  const CYC = 4.4;
+  function cycle(t) { const p = (((t % CYC) + CYC) % CYC) / CYC; if (p < 0.38) return smoother(p / 0.38); if (p < 0.5) return 1; if (p < 0.9) return 1 - smoother((p - 0.5) / 0.4); return 0; }
+  // 冬天：偏過去約 1.2 秒，停住，再慢慢換到下一個方向（和字幕同一個節奏）
+  function winterSway(t) { const V = [-1, 0, 1], i = Math.floor(t / 3.2), a = i > 0 ? V[(i - 1) % 3] : 0, b = V[((i % 3) + 3) % 3]; return a + (b - a) * smoother((t - i * 3.2) / 1.2); }
+  // 會追上目標的平滑值：目標突然改變（換格子、感測器跳動）時，人也是慢慢轉過去
+  const easeSt = {};
+  function follow(id, goal, rate) {
+    const now = performance.now() / 1000, s = easeSt[id] || (easeSt[id] = { a: goal, b: goal, t: now }), gap = now - s.t;
+    if (gap > 0.6) { s.a = s.b = goal; } else { const k = 1 - Math.exp(-gap * rate); s.a += (goal - s.a) * k; s.b += (s.a - s.b) * k; }
+    s.t = now; return s.b;
+  }
   function poseFor(key, t, amp = 1) { return Object.assign(poseFor0(key, t, amp), { who: key }); }
-  function poseFor0(key, t, amp = 1) {
-    if (key === 'spring') return { view: 'side', lean: 0.5 * amp * cycle(t), prop: 'seedling' };
-    if (key === 'autumn') return { view: 'side', lean: -0.32 * amp * cycle(t), prop: 'sickle' };
-    const d = demoDir(key, t), c = cycle(t) * amp;
-    if (key === 'summer') return { view: 'front', tilt: 0.3 * amp * Math.sin(t * Math.PI * 2 / 3), prop: 'jar' };
-    return { view: 'front', tilt: d === 'c' ? 0 : (d === 'r' ? 0.3 : -0.3) * Math.min(1, cycle(t) * 1.6) * amp, prop: 'hop' };
+  function poseFor0(key, t, amp = 1) {   // 身體先動，手和頭慢一點點跟上
+    if (key === 'spring') return { view: 'side', lean: 0.5 * amp * cycle(t), hand: 0.5 * amp * cycle(t - 0.1), head: 0.5 * amp * cycle(t - 0.16), prop: 'seedling' };
+    if (key === 'autumn') return { view: 'side', lean: -0.32 * amp * cycle(t), hand: -0.32 * amp * cycle(t - 0.08), head: -0.32 * amp * cycle(t - 0.16), prop: 'sickle' };
+    if (key === 'summer') { const f = x => 0.3 * amp * Math.sin(x * Math.PI * 2 / CYC) * smoother(x / 1.2), T = f(t); return { view: 'front', tilt: T, head: f(t - 0.16), lag: f(t - 0.22) - T, prop: 'jar' }; }
+    if (phase === 'play' && !(scenes.winter.replayT > 0)) { const d = demoDir(key, t), T = follow('wT', d === 'l' ? -0.3 : d === 'r' ? 0.3 : 0, 5) * amp; return { view: 'front', tilt: T, head: follow('wH', T, 9), prop: 'hop' }; }
+    return { view: 'front', tilt: 0.3 * amp * winterSway(t), head: 0.3 * amp * winterSway(Math.max(0, t - 0.16)), prop: 'hop' };
   }
   // 讓人偶跟著「真的身體」動，試玩和遊戲時用
   function poseLive(key) { return Object.assign(poseLive0(key), { who: key }); }
   function poseLive0(key) {
-    if (key === 'spring' || key === 'autumn') return { view: 'side', lean: lean.y > 0 ? lean.y * 0.55 : lean.y * 0.35, prop: key === 'spring' ? 'seedling' : 'sickle' };
-    if (key === 'summer') return { view: 'front', tilt: lean.x * 0.33, prop: 'jar' };
-    return { view: 'front', tilt: lean.x * 0.33, prop: 'hop' };
+    if (key === 'spring' || key === 'autumn') { const v = follow('ly', lean.y > 0 ? lean.y * 0.55 : lean.y * 0.35, 12); return { view: 'side', lean: v, hand: follow('lyA', v, 16), head: follow('lyH', v, 12), prop: key === 'spring' ? 'seedling' : 'sickle' }; }
+    const v = follow('lx', lean.x * 0.33, 12), h = follow('lxH', v, 12);
+    return { view: 'front', tilt: v, head: h, lag: h - v, prop: key === 'summer' ? 'jar' : 'hop' };
   }
   const DEMO = {
     spring: ['身體慢慢往前傾，', '像彎腰插秧，再坐回來'],
@@ -1651,8 +1729,8 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   // 示範／小視窗要畫哪個方向：比賽中跟著現在的目標，示範時輪流
   function demoDir(key, t) {
     if (key === 'summer') return ['l', 'r'][Math.floor(t / 1.5) % 2];
-    if (phase === 'play') return (HOP_STEPS[scenes.winter.step] || HOP_STEPS[HOP_STEPS.length - 1]).d;
-    return ['l', 'c', 'r'][Math.floor(t / 3) % 3];
+    if (phase === 'play' && !(scenes.winter.replayT > 0)) return (HOP_STEPS[scenes.winter.step] || HOP_STEPS[HOP_STEPS.length - 1]).d;
+    return ['l', 'c', 'r'][Math.floor(t / 3.2) % 3];
   }
   function thName(th) { return th < 0.4 ? '右邊' : th < 1.2 ? '右前方' : th < 1.95 ? '前面' : th < 2.75 ? '左前方' : '左邊'; }
   function drawArrowsFor(c, key, fx, fy, u, t) {
@@ -1836,12 +1914,18 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     sx.save(); sx.beginPath(); sx.roundRect(x, y, w, h, r); sx.clip(); sx.drawImage(v, x + (w - vw) / 2, y + (h - vh) / 2, vw, vh); sx.restore();
   }
   function stopVids() { for (const k in demoVid) if (demoVid[k] && !demoVid[k].paused) demoVid[k].pause(); }
+  let introPose = null;
+  function settle(q) {   // 示範切到試玩：從示範最後的姿勢慢慢接到長輩自己的姿勢，不會瞬間跳回去
+    if (!introPose || introPose.who !== q.who || phaseT >= 1) { introPose = null; return q; }
+    const k = smoother(phaseT); for (const n of ['lean', 'tilt', 'hand', 'head', 'lag']) if (q[n] !== undefined) q[n] = (introPose[n] || 0) * (1 - k) + q[n] * k;
+    return q;
+  }
   function drawIntro(key, pt, animT) {
     if (animT === undefined) animT = pt;
     const k = card(), u = k.ch * 0.2, fx = k.x + k.cw * 0.3, fy = k.y + k.ch * 0.66;
     if (vidReady(key)) drawVid(key, k.x + k.cw * 0.04, k.y + k.ch * 0.08, k.cw * 0.48, k.ch * 0.84, 16);
     else { sx.fillStyle = 'rgba(120,100,80,.12)'; sx.beginPath(); sx.ellipse(fx, fy + 1.3 * u, 1.3 * u, 0.15 * u, 0, 0, Math.PI * 2); sx.fill();
-      elder(sx, fx, fy, u, poseFor(key, animT), animT); drawArrowsFor(sx, key, fx, fy, u, animT); }
+      introPose = poseFor(key, animT); elder(sx, fx, fy, u, introPose, animT); drawArrowsFor(sx, key, fx, fy, u, animT); }
     const tx = k.x + k.cw * 0.56;
     cardTitle(key, k, tx, phase === 'play' ? '再看一次示範' : '步驟 1／3　看示範');
     sx.font = `700 ${Math.round(k.ch * 0.068)}px ${css('--font-body')}`; sx.fillStyle = TEXT;
@@ -1854,7 +1938,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   function drawTrial(key, now) {
     const k = card(), u = k.ch * 0.2, fx = k.x + k.cw * 0.3, fy = k.y + k.ch * 0.66;   // 和示範同一個位置，換步驟時人物不會跳
     sx.fillStyle = 'rgba(120,100,80,.12)'; sx.beginPath(); sx.ellipse(fx, fy + 1.3 * u, 1.3 * u, 0.15 * u, 0, 0, Math.PI * 2); sx.fill();
-    elder(sx, fx, fy, u, poseLive(key), now);
+    elder(sx, fx, fy, u, settle(poseLive(key)), now);
     const tx = k.x + k.cw * 0.56;
     cardTitle(key, k, tx, '步驟 2／3　先試試看');
     const { dx, dy } = offset(), mw = k.cw * 0.38, my = k.y + k.ch * 0.52, mh = k.ch * 0.07;
@@ -1976,7 +2060,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     sx.restore();
   }
   function startPhase(p) {
-    phase = p; phaseT = 0; if (p !== 'intro') introLen = INTRO_LEN; if (!['intro', 'trial', 'go', 'play'].includes(p)) stopVids(); swayLog = []; stableStart = null; lastSide = 0;
+    phase = p; phaseT = 0; el('voicePanel').hidden = true; if (p !== 'intro') introLen = INTRO_LEN; if (!['intro', 'trial', 'go', 'play'].includes(p)) stopVids(); swayLog = []; stableStart = null; lastSide = 0;
     if (p === 'trial') { trial = { best: 0, left: 0, right: 0, done: false, msg: '', doneT: 0, reps: [], cur: 0, side: 0, need: 4 }; }
     if (p === 'select') renderSeasonButtons();
     if (p === 'intro') say(season);
@@ -2087,9 +2171,24 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       b.addEventListener('click', () => { selectPlayer(p.id); showStep('who'); }); box.appendChild(b);
     }
   }
+  // 開始前的安全提醒：示範椅子要有靠背和扶手
+  function drawSafePic() {
+    const cv2 = el('safePic'), d = Math.max(2, window.devicePixelRatio || 1), c = cv2.getContext('2d'); cv2.width = 250 * d; cv2.height = 190 * d; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, 250, 190);
+    const x = 118, y = 121, u = 50;
+    elder(c, x, y, u, { view: 'side', lean: 0, prop: 'rest', who: 'spring' }, 1);
+    c.font = `700 21px ${css('--font-body')}`; c.fillStyle = '#a8492f'; c.strokeStyle = '#a8492f'; c.lineWidth = 2.5; c.lineCap = 'round'; c.textBaseline = 'middle';
+    c.textAlign = 'right'; c.fillText('靠背', 50, 76); c.beginPath(); c.moveTo(54, 80); c.lineTo(73, 90); c.stroke();
+    c.textAlign = 'left'; c.fillText('扶手', 200, 76); c.beginPath(); c.moveTo(196, 80); c.lineTo(149, 102); c.stroke();
+  }
+  // 遊戲中右下角一直看得到的小提醒
+  function drawSafeNote() {
+    const tx = '不舒服請馬上停下來', fs = Math.max(15, Math.round(H * 0.034)); sx.save(); sx.font = `700 ${fs}px ${css('--font-body')}`; sx.textAlign = 'center'; sx.textBaseline = 'middle';
+    const w = sx.measureText(tx).width + fs * 1.6, h = fs * 1.9, x = W - w - 16, y = H - h - 16;
+    sx.fillStyle = 'rgba(255,253,247,.92)'; sx.beginPath(); sx.roundRect(x, y, w, h, h / 2); sx.fill(); sx.fillStyle = '#a8492f'; sx.fillText(tx, x + w / 2, y + h * 0.53); sx.restore();
+  }
   function showStep(k) {
     if (k === 'welcome' && el('stepWelcome').hidden) { wsStart = 0; wsParts = []; }
-    el('stepWelcome').hidden = k !== 'welcome'; el('startPanel').classList.toggle('welcome', k === 'welcome'); el('stepChoose').hidden = k !== 'choose'; el('stepPick').hidden = k !== 'pick'; el('stepWho').hidden = k !== 'who';
+    el('stepWelcome').hidden = k !== 'welcome'; el('startPanel').classList.toggle('welcome', k === 'welcome'); el('stepChoose').hidden = k !== 'choose'; el('stepSafe').hidden = k !== 'safe'; el('startPanel').classList.toggle('safe', k === 'safe'); if (k === 'safe') { drawSafePic(); say('safe'); } el('stepPick').hidden = k !== 'pick'; el('stepWho').hidden = k !== 'who';
     if (k !== 'who') camStop();
   }
   function selectPlayer(id) {
@@ -2338,11 +2437,12 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   const CUE = {
     spring: '春天，播種。身體往前傾，再坐回來', summer: '夏天，抓螢火蟲。身體往左、往右搖',
     autumn: '秋天，割稻。身體往後靠，再坐回來', winter: '冬天，跳格子。格子在哪邊，就往哪邊靠，停住兩秒',
-    how_spring: '春天播種的玩法：看到發亮的那一格，身體往前傾，再坐回來，就會插下一株秧苗。插越多，分數越高。',
-    how_summer: '夏天抓螢火蟲的玩法：身體往左、往右慢慢搖，網子會跟著移動，網子碰到螢火蟲就抓到了。',
-    how_autumn: '秋天割稻的玩法：身體往後靠，再坐回來，就會割下一叢稻子。割越多，分數越高。',
-    how_winter: '冬天跳格子的玩法：下一格在左邊就往左靠，在右邊就往右靠，在中間就坐正，停住兩秒，小朋友就會跳過去。',
-    trial: '先試試看', three: '三', two: '二', one: '一', start: '開始', timeup: '時間到',
+    safe: '開始之前，提醒您兩件事！請坐在有靠背、有扶手的椅子上。玩的時候如果有任何不舒服，請馬上停下來！',
+    how_spring: '春天來播種囉！看到發亮的那一格，身體往前傾，再坐回來，就插好一株秧苗！插越多，分數越高喔！',
+    how_summer: '夏天來抓螢火蟲囉！身體往左、往右慢慢搖，網子會跟著您動，碰到螢火蟲就抓到了！',
+    how_autumn: '秋天來割稻囉！身體往後靠，再坐回來，就割下一叢稻子！割越多，分數越高喔！',
+    how_winter: '冬天來跳格子囉！下一格在左邊就往左靠，在右邊就往右靠，在中間就坐正。停住兩秒，就跳過去了！',
+    trial: '來，我們先試試看！', three: '三！', two: '二！', one: '一！', start: '開始囉！', timeup: '時間到！您好棒喔！',
     forward: '往前傾', back: '往後靠', ret: '坐回來', sway: '左右搖', goleft: '往左', goright: '往右',
     left: '偏左', right: '偏右', center: '坐正', hold: '停住', home: '跳回起點', good: '很好',
   };
@@ -2351,13 +2451,31 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
   try { twClips = JSON.parse(localStorage.getItem(TW_KEY) || '{}'); } catch (e) {}
   const saveClips = () => { try { localStorage.setItem(TW_KEY, JSON.stringify(twClips)); return true; } catch (e) { return false; } };
   let zhVoice = null, ttsNs = null, curAudio = null;
-  function pickVoice() {
+  const V_NAME = [[/HsiaoChen/i, '曉臻', '女聲・自然'], [/HsiaoYu/i, '曉雨', '女聲・自然'], [/YunJhe/i, '雲哲', '男聲・自然'], [/Xiaoxiao/i, '曉曉', '女聲・活潑'], [/Xiaoyi/i, '曉伊', '女聲・活潑'], [/Yunxia/i, '雲夏', '小男孩'], [/Yunxi\b|Yunxi(?!a)/i, '雲希', '男聲・陽光'], [/Yunjian/i, '雲健', '男聲・有力'], [/Yunyang/i, '雲揚', '男聲・穩重'],
+    [/Hanhan/i, '涵涵', '女聲・電腦音'], [/Yating/i, '雅婷', '女聲・電腦音'], [/Zhiwei/i, '志威', '男聲・電腦音'], [/Huihui/i, '慧慧', '女聲・電腦音'], [/Yaoyao/i, '瑤瑤', '女聲・電腦音'], [/Kangkang/i, '康康', '男聲・電腦音'], [/Mei-?Jia|美佳/i, '美佳', '女聲'], [/Ting-?Ting|婷婷/i, '婷婷', '女聲'], [/Google/i, 'Google 小姐', '女聲']];
+  // 語氣：活潑的時候音調高一點、每一句高低不同，才不會平平的
+  const TONES = { lively: { t: '活潑', d: '有精神、音調高', rate: 1.1, pitch: [1.35, 1.2, 1.3] }, gentle: { t: '溫柔', d: '親切、慢一點', rate: 0.96, pitch: [1.12, 1.04, 1.1] }, calm: { t: '沉穩', d: '慢慢說、音調低', rate: 0.88, pitch: [0.92, 0.88, 0.9] } };
+  let zhVoices = [], ttsZh = false;
+  const isNat = v => /natural|online|premium|enhanced/i.test(v.name);
+  const vScore = v => (isNat(v) ? 20 : /google/i.test(v.name) ? 8 : 0) + (/TW|Hant/i.test(v.lang) ? 10 : 0) + (/HsiaoChen|Xiaoxiao/i.test(v.name) ? 1 : 0);
+  function vLabel(v) { const m = V_NAME.find(x => x[0].test(v.name)); const tw = /TW|Hant/i.test(v.lang); return { n: m ? m[1] : v.name.replace(/^(Microsoft|Apple)\s*/i, '').replace(/\s*[-(（].*$/, ''), d: (m ? m[2] : isNat(v) ? '自然' : '電腦音') + (tw ? '・台灣' : '・大陸口音') }; }
+  function pickVoice() {   // 找出這台電腦所有的國語聲音，自然的、台灣口音的排前面（粵語和地方口音不列）
     if (!('speechSynthesis' in window)) return;
-    const vs = speechSynthesis.getVoices();
-    zhVoice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_](CN|Hans)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) && !/HK|yue/i.test(v.lang)) || null;
+    zhVoices = speechSynthesis.getVoices().filter(v => /^(zh|cmn)([-_](TW|CN|Hans|Hant))*$/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a)).slice(0, 7);
+    zhVoice = zhVoices.find(v => v.voiceURI === settings.voiceId) || zhVoices[0] || null;
+    if (!document.getElementById('voicePanel').hidden) renderVoices();
   }
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  if (window.claude && window.claude.use) window.claude.use('tts').then(t => { ttsNs = t; }).catch(() => {});
+  if (window.claude && window.claude.use) window.claude.use('tts').then(async t => { ttsNs = t; if (!t) return; const L = t.languages ? await t.languages().catch(() => null) : null; ttsZh = !L || L.some(x => /^(zh|cmn)/i.test(x)); if (!document.getElementById('voicePanel').hidden) renderVoices(); }).catch(() => {});
+  function hush() { if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (window.speechSynthesis) speechSynthesis.cancel(); if (ttsNs) { try { ttsNs.stop().catch(() => {}); } catch (e) {} } }
+  function speakZh(text, slow) {
+    const tone = TONES[settings.tone] || TONES.lively, rate = slow ? Math.min(1, tone.rate) : tone.rate;   // 說明和提醒比較長，再活潑也不要說太快
+    if (ttsNs && ttsZh && (settings.voiceId === 'claude' || !zhVoice)) { ttsNs.speak(text, { language: 'zh-TW', rate }).catch(() => {}); return; }
+    if (!zhVoice) return;
+    speechSynthesis.cancel();
+    const nat = isNat(zhVoice), parts = nat ? [text] : (text.match(/[^！。？]+[！。？]?/g) || [text]);
+    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.voice = zhVoice; u.lang = zhVoice.lang; u.rate = rate; u.pitch = nat ? 1 + (tone.pitch[0] - 1) * 0.45 : tone.pitch[i % 3]; speechSynthesis.speak(u); });
+  }
   function say(key) {
     if (settings.voice === 'off' || !CUE[key]) return;
     if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
@@ -2365,11 +2483,16 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       if (!twClips[key]) { if (key.startsWith('how_') && twClips[key.slice(4)]) key = key.slice(4); else return; }
       curAudio = new Audio(twClips[key]); curAudio.play().catch(() => {}); return;
     }
-    const text = CUE[key];
-    if (zhVoice) {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.voice = zhVoice; u.lang = zhVoice.lang; u.rate = 0.9; speechSynthesis.speak(u);
-    } else if (ttsNs) ttsNs.speak(text, { language: 'zh-TW', rate: 0.9 }).catch(() => {});
+    speakZh(CUE[key], key === 'safe' || key.startsWith('how_'));
+  }
+  function renderVoices() {
+    const add = (box, n, d, on, fn) => { const b = document.createElement('button'), sm = document.createElement('small'); b.className = 'vopt'; b.setAttribute('aria-pressed', String(on)); b.textContent = n; sm.textContent = d; b.appendChild(sm); b.addEventListener('click', () => { fn(); saveSettings(); pickVoice(); renderVoices(); hush(); speakZh('來，我們一起玩吧！身體往前傾，哇，好棒喔！'); }); box.appendChild(b); };
+    const L = document.getElementById('vList'), T = document.getElementById('vTone'); L.textContent = ''; T.textContent = '';
+    const useC = ttsNs && ttsZh && (settings.voiceId === 'claude' || !zhVoice);
+    for (const v of zhVoices) { const x = vLabel(v); add(L, x.n, x.d, !useC && v === zhVoice, () => { settings.voiceId = v.voiceURI; }); }
+    if (ttsNs && ttsZh) add(L, 'Claude', '自然', !!useC, () => { settings.voiceId = 'claude'; });
+    if (!L.children.length) { const p = document.createElement('p'); p.style.gridColumn = '1 / -1'; p.textContent = '這個瀏覽器沒有中文聲音，請用 Edge 打開'; L.appendChild(p); }
+    for (const k in TONES) add(T, TONES[k].t, TONES[k].d, (settings.tone || 'lively') === k, () => { settings.tone = k; });
   }
   // 遊戲中要提示的動作（大字＋語音都用它）
   function cueKey(now) {
@@ -2575,7 +2698,9 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     el('homeBtn').classList.remove('armed'); el('homeBtn').dataset.tip = '回首頁';
     stopDemo(); closeDrawer(); el('lbDrawer').classList.remove('open'); camStop(); startPhase('start');
   });
-  el('welcomeGo').addEventListener('click', () => { stopDemo(); showStep('choose'); });
+  el('welcomeGo').addEventListener('click', () => { stopDemo(); showStep('safe'); });
+  el('safeGo').addEventListener('click', () => { hush(); showStep('choose'); });
+  el('safeBack').addEventListener('click', () => { hush(); showStep('welcome'); });
   el('chooseBack').addEventListener('click', () => showStep('welcome'));
   el('whoBack').addEventListener('click', () => { el('seatWarn').hidden = true; el('startRow').hidden = false; selectPlayer(null); showStep('choose'); });
   el('againBtn').addEventListener('click', () => { stopDemo(); chooseSeason(season, true); });
@@ -2756,7 +2881,7 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
       const sc = scenes[season];
       if (sc.replayT > 0) drawIntro(season, (REPLAY_LEN - sc.replayT) / REPLAY_LEN * INTRO_LEN, (REPLAY_LEN - sc.replayT) * 1);
       else {
-        drawInset(season, now); drawTimer(playTotal() - phaseT, sc.score); drawFinal(playTotal() - phaseT);
+        drawInset(season, now); drawTimer(playTotal() - phaseT, sc.score); drawFinal(playTotal() - phaseT); drawSafeNote();
         if (sc.bonusAt && now - sc.bonusAt < 1.8) {   // 「+5 秒」提示
           const a = 1 - (now - sc.bonusAt) / 1.8; sx.save(); sx.globalAlpha = a; sx.fillStyle = '#c47a5c'; sx.strokeStyle = 'rgba(243,238,228,.95)'; sx.lineWidth = 8; sx.lineJoin = 'round'; sx.textAlign = 'center'; sx.textBaseline = 'middle';
           sx.font = `700 ${Math.round(H * 0.08)}px ${css('--font-display')}`; { const yy = H * 0.26 - (1 - a) * H * 0.05; sx.strokeText('+5 秒', W / 2, yy); sx.fillText('+5 秒', W / 2, yy); } sx.restore();
@@ -2821,6 +2946,16 @@ pre#serial { margin: 0; background: #1b1d1c; color: #c6dccb; font-family: var(--
     if (Date.now() - recDelArm > 3000) { recDelArm = Date.now(); el('recDel').textContent = '再按一次確定刪除'; setTimeout(() => { el('recDel').textContent = '刪除這筆紀錄'; }, 3000); return; }
     recStore(recLoad().filter(x => x.id !== recCur.id)); el('recDel').textContent = '刪除這筆紀錄'; renderRecords();
   });
+  el('vPick').addEventListener('click', () => {
+    el('voicePop').hidden = true; el('voiceBtn').setAttribute('aria-expanded', 'false');
+    if (['intro', 'trial', 'go', 'play'].includes(phase)) { voiceNote('這一局玩完再換聲音'); return; }
+    if (settings.voice !== 'zh') { settings.voice = 'zh'; saveSettings(); el('vOff').setAttribute('aria-pressed', 'false'); el('vTw').setAttribute('aria-pressed', 'false'); el('vZh').setAttribute('aria-pressed', 'true'); syncVoiceIcon(); }
+    hush(); el('voicePanel').hidden = false; renderVoices();
+  });
+  el('vDone').addEventListener('click', () => { hush(); el('voicePanel').hidden = true; });
+  // 固定大小的外框：視窗放不下時整張一起縮小
+  function fitFrame() { const p = el('startPanel').parentElement; p.style.setProperty('--frame-z', Math.max(0.2, Math.min(1, (p.clientWidth - 150) / 820, (p.clientHeight - 20) / 584)).toFixed(3)); }
+  new ResizeObserver(fitFrame).observe(el('startPanel').parentElement); fitFrame();
   el('voiceBtn').addEventListener('click', e => { e.stopPropagation(); const p = el('voicePop'); p.hidden = !p.hidden; el('voiceBtn').setAttribute('aria-expanded', String(!p.hidden)); });
   document.addEventListener('click', e => { if (!el('voicePop').hidden && !e.target.closest('.voicewrap')) { el('voicePop').hidden = true; el('voiceBtn').setAttribute('aria-expanded', 'false'); } });
   // 全螢幕：瀏覽器不允許時，就把遊戲畫面撐滿視窗
